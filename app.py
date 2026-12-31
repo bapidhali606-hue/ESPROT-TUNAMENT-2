@@ -109,9 +109,43 @@ VALID_BUTTON_STYLES = {"primary", "success", "outline"}
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 MAX_SCREENSHOT_BYTES = 5 * 1024 * 1024
 
+ONBOARDING_STEPS_TABLE_SQL = """
+    CREATE TABLE IF NOT EXISTS onboarding_steps (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        step_key TEXT DEFAULT 'custom',
+        badge TEXT DEFAULT 'STEP',
+        title TEXT NOT NULL,
+        description TEXT DEFAULT '',
+        button_label TEXT DEFAULT 'Open',
+        button_url TEXT DEFAULT '',
+        button_style TEXT DEFAULT 'neon',
+        sort_order INTEGER DEFAULT 1,
+        is_active INTEGER DEFAULT 1
+    )
+"""
+
+
+def ensure_onboarding_steps_table(con):
+    con.execute(ONBOARDING_STEPS_TABLE_SQL)
+
+
+def ensure_aux_tables():
+    """Raw-SQLite features (onboarding steps, push tokens) are not SQLAlchemy models, so create them on startup."""
+    try:
+        os.makedirs(app.instance_path, exist_ok=True)
+        con = sqlite3.connect(os.path.join(app.instance_path, "tournament.db"))
+        ensure_onboarding_steps_table(con)
+        con.execute("CREATE TABLE IF NOT EXISTS push_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, updated_at TEXT)")
+        con.commit()
+        con.close()
+    except Exception:
+        pass
+
+
 with app.app_context():
     db.create_all()
     ensure_schema_migrations()
+    ensure_aux_tables()
     seed_initial_data(app.config)
 
 
@@ -2680,6 +2714,7 @@ def _resolve_user_phone(user):
 def admin_onboarding_page():
     con = sqlite3.connect(os.path.join(app.instance_path, "tournament.db"))
     con.row_factory = sqlite3.Row
+    ensure_onboarding_steps_table(con)
     steps = [dict(r) for r in con.execute("SELECT * FROM onboarding_steps ORDER BY sort_order ASC, id ASC").fetchall()]
     con.close()
     cfg = get_settings_dict()
@@ -2707,6 +2742,7 @@ def api_admin_onboarding_save():
 
     db_path = os.path.join(app.instance_path, "tournament.db")
     con = sqlite3.connect(db_path)
+    ensure_onboarding_steps_table(con)
     if sid:
         con.execute(
             """UPDATE onboarding_steps
@@ -2747,6 +2783,7 @@ def api_admin_onboarding_delete():
         return jsonify({"ok": False, "error": "Invalid step ID."}), 400
     db_path = os.path.join(app.instance_path, "tournament.db")
     con = sqlite3.connect(db_path)
+    ensure_onboarding_steps_table(con)
     con.execute("DELETE FROM onboarding_steps WHERE id=?", (sid,))
     con.commit()
     con.close()
@@ -2759,20 +2796,7 @@ def api_onboarding_steps():
     os.makedirs(app.instance_path, exist_ok=True)
     con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
-    con.execute("""
-        CREATE TABLE IF NOT EXISTS onboarding_steps (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            step_key TEXT DEFAULT 'custom',
-            badge TEXT DEFAULT 'STEP',
-            title TEXT NOT NULL,
-            description TEXT DEFAULT '',
-            button_label TEXT DEFAULT 'Open',
-            button_url TEXT DEFAULT '',
-            button_style TEXT DEFAULT 'neon',
-            sort_order INTEGER DEFAULT 1,
-            is_active INTEGER DEFAULT 1
-        )
-    """)
+    ensure_onboarding_steps_table(con)
     rows = [dict(r) for r in con.execute("SELECT * FROM onboarding_steps WHERE is_active=1 ORDER BY sort_order ASC, id ASC").fetchall()]
     con.close()
     cfg = get_settings_dict()
@@ -3134,9 +3158,13 @@ import smtplib as _otp_smtplib
 from email.message import EmailMessage as _OtpEmailMessage
 
 def _send_otp_email(to_email, otp_code):
+    """Send the OTP email. Returns True when actually emailed; False when only logged in local dev."""
     smtp_email = os.getenv("SMTP_EMAIL")
     smtp_password = os.getenv("SMTP_PASSWORD")
     if not smtp_email or not smtp_password:
+        if app.config.get("DEBUG"):
+            print(f"[dev] SMTP not configured - OTP for {to_email}: {otp_code}")
+            return False
         raise RuntimeError("SMTP_EMAIL or SMTP_PASSWORD not set in .env / Render")
     msg = _OtpEmailMessage()
     msg["Subject"] = "Your Registration OTP - ESPROT TUNAMENT PRO"
@@ -3146,6 +3174,7 @@ def _send_otp_email(to_email, otp_code):
     with _otp_smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
         smtp.login(smtp_email, smtp_password)
         smtp.send_message(msg)
+    return True
 
 @app.route("/api/send-register-otp", methods=["POST"])
 def send_register_otp():
@@ -3158,8 +3187,9 @@ def send_register_otp():
     session["reg_otp_email"] = email
     session["reg_otp_exp"] = _otp_time.time() + 300
     try:
-        _send_otp_email(email, otp)
-        return jsonify({"ok": True, "message": "OTP SEND ✓"})
+        emailed = _send_otp_email(email, otp)
+        message = "OTP SEND ✓" if emailed else "OTP created. SMTP is not configured (dev mode) — check the server console for the code."
+        return jsonify({"ok": True, "message": message})
     except Exception as e:
         return jsonify({"ok": False, "error": f"Mail error: {e}"}), 500
 # === END EMAIL OTP ===
@@ -3180,8 +3210,9 @@ def api_forgot_otp_send():
     session["fp_otp_email"] = email
     session["fp_otp_exp"] = _otp_time.time() + 300
     try:
-        _send_otp_email(email, otp)
-        return jsonify({"ok": True, "message": "OTP SEND ✓"})
+        emailed = _send_otp_email(email, otp)
+        message = "OTP SEND ✓" if emailed else "OTP created. SMTP is not configured (dev mode) — check the server console for the code."
+        return jsonify({"ok": True, "message": message})
     except Exception as e:
         return jsonify({"ok": False, "error": f"Mail error: {e}"}), 500
 
@@ -5763,31 +5794,3 @@ def _zx_ce_enforce_multiples():
 
 if __name__ == "__main__":
     app.run(host=Config.HOST, port=Config.PORT, debug=Config.DEBUG)
-
-
-import os
-from flask import url_for
-
-@app.context_processor
-def inject_branding():
-    fallback = url_for('static', filename='images/logo.svg') + '?v=20261230'
-    logo_file = None
-    try:
-        conn = get_db_connection()
-        row = conn.execute(
-            "SELECT value FROM settings WHERE key = 'logo_file'"
-        ).fetchone()
-        conn.close()
-        if row and row['value']:
-            logo_file = row['value']
-    except Exception:
-        logo_file = None
-
-    if logo_file:
-        full_path = os.path.join(app.static_folder, 'uploads', 'branding', logo_file)
-        if os.path.isfile(full_path):
-            mtime = int(os.path.getmtime(full_path))
-            logo_url = url_for('static', filename=f'uploads/branding/{logo_file}') + f'?v={mtime}'
-            return {'navbar_logo': logo_url}
-
-    return {'navbar_logo': fallback}
