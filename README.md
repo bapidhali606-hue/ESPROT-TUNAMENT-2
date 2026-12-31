@@ -14,6 +14,8 @@ cp .env.example .env
 
 Edit `.env` before first launch. Set a unique `SECRET_KEY`, `DEFAULT_ADMIN_EMAIL`, and a strong `DEFAULT_ADMIN_PASSWORD` (12+ characters). Do not commit or share `.env`. The application intentionally does not create an administrator account when credentials are missing.
 
+Signup uses an email OTP. Set `SMTP_EMAIL` and `SMTP_PASSWORD` (a Gmail App Password) to send real OTP mails. When `FLASK_ENV=development` and SMTP is not configured, the OTP is printed to the server console instead so you can still sign up locally.
+
 ```bash
 python -m py_compile app.py models.py config.py backup_database.py
 python app.py

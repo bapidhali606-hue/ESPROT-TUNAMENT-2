@@ -121,7 +121,7 @@
 </head>
 <body>
   <div id="zxLoader">
-    <img src="{{ site.loader_logo_url or site.logo_url or '{{ dynamic_site_logo }}' }}" onerror="this.onerror=null;this.src='{{ dynamic_site_logo }}';" class="loader-logo"  alt="{{ site.brand_name or site.platform_name }}" style="border-radius:16px;object-fit:cover;">
+    <img src="{{ site.loader_logo_url or site.logo_url or dynamic_site_logo }}" onerror="this.onerror=null;this.src='{{ dynamic_site_logo }}';" class="loader-logo"  alt="{{ site.brand_name or site.platform_name }}" style="border-radius:16px;object-fit:cover;">
     <span class="loader-title">{{ site.platform_name }}</span>
     <div class="loader-bar"><div class="loader-fill"></div></div>
   </div>
