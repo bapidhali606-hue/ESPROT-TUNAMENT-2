@@ -1,0 +1,95 @@
+/* === ZX PRO ESPORTS MAKEOVER V1 === */
+html { height: auto !important; overflow: visible !important; }
+body { height: auto !important; min-height: 100vh !important; overflow-x: clip !important; overflow-y: visible !important; touch-action: pan-y pinch-zoom !important; }
+html:not([data-theme="light"]):not(.light-theme):not(.light) body:not([data-theme="light"]):not(.light-theme):not(.light) {
+  background-color: #070b14 !important;
+  background-image:
+    radial-gradient(ellipse 65% 42% at 15% 0%, rgba(225, 29, 72, 0.16) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 38% at 88% 8%, rgba(6, 182, 212, 0.14) 0%, transparent 65%),
+    radial-gradient(circle at 50% 60%, rgba(124, 58, 237, 0.08) 0%, transparent 60%),
+    radial-gradient(rgba(148, 163, 184, 0.10) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 22px 22px !important;
+}
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) {
+  background-color: #eef2f7 !important;
+  background-image:
+    radial-gradient(ellipse 70% 42% at 12% 0%, rgba(225, 29, 72, 0.09) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 40% at 92% 6%, rgba(6, 182, 212, 0.09) 0%, transparent 65%),
+    radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 55%),
+    radial-gradient(rgba(15, 23, 42, 0.065) 1px, transparent 1px) !important;
+  background-size: auto, auto, auto, 22px 22px !important;
+}
+:is(header, .navbar, .topbar, .app-header, .site-header) { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14), 0 1px 0 rgba(225, 29, 72, 0.22) !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) :is(header, .navbar, .topbar, .app-header, .site-header) { box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1.5px 0 rgba(225, 29, 72, 0.16) !important; }
+.zx-fx-hero {
+  position: relative !important; overflow: hidden !important; border-radius: 20px !important;
+  background: radial-gradient(circle at 85% 15%, rgba(225, 29, 72, 0.34) 0%, transparent 48%), radial-gradient(circle at 12% 85%, rgba(6, 182, 212, 0.24) 0%, transparent 48%), linear-gradient(140deg, #0b1120 0%, #17153b 52%, #3b0724 100%) !important;
+  border: 1px solid rgba(251, 113, 133, 0.30) !important; box-shadow: 0 16px 36px rgba(15, 23, 42, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important; padding: 22px 18px 18px !important;
+}
+.zx-fx-hero::after { content: ""; position: absolute; top: -50%; left: -60%; width: 55%; height: 200%; background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.09) 50%, transparent 80%); transform: rotate(16deg); pointer-events: none; animation: zxHeroSweep 6.5s ease-in-out infinite; }
+.zx-fx-hero > * { position: relative; z-index: 1; }
+.zx-fx-hero :is(h1, h2) { font-size: clamp(20px, 5.9vw, 31px) !important; line-height: 1.22 !important; letter-spacing: 0.4px !important; font-weight: 800 !important; }
+.zx-fx-nowrap { white-space: nowrap !important; background: linear-gradient(90deg, #fda4af 0%, #fb7185 50%, #67e8f9 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #fb7185 !important; }
+.zx-fx-live-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; margin-bottom: 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #6ee7b7 !important; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.38); }
+.zx-fx-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); animation: zxLivePulse 1.6s ease-out infinite; }
+.zx-fx-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.10); }
+.zx-fx-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: #e2e8f0 !important; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+.zx-fx-chip svg { width: 11px; height: 11px; stroke: #67e8f9 !important; flex-shrink: 0; }
+.zx-fx-cta { position: relative !important; overflow: hidden !important; background: linear-gradient(135deg, #be123c 0%, #e11d48 55%, #f43f5e 100%) !important; border: 1px solid rgba(253, 164, 175, 0.45) !important; box-shadow: 0 6px 18px rgba(225, 29, 72, 0.36) !important; color: #ffffff !important; }
+.zx-fx-cta::after { content: ""; position: absolute; top: 0; left: -80%; width: 45%; height: 100%; background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%); transform: skewX(-22deg); pointer-events: none; animation: zxBtnSheen 3.8s ease-in-out infinite; }
+.zx-fx-ticker { position: relative; overflow: hidden; width: 100%; margin: 12px 0; height: 34px; border-radius: 12px; display: flex; align-items: center; background: linear-gradient(90deg, rgba(15, 23, 42, 0.90), rgba(30, 27, 75, 0.90)); border: 1px solid rgba(52, 211, 153, 0.28); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); box-sizing: border-box; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-ticker { background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%) !important; border: 1px solid #334155 !important; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important; }
+.zx-fx-ticker-tag { flex-shrink: 0; z-index: 2; height: 100%; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #ffffff !important; background: linear-gradient(135deg, #be123c, #e11d48); }
+.zx-fx-ticker-viewport { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+.zx-fx-ticker-track { display: inline-flex; align-items: center; white-space: nowrap; gap: 24px; padding-left: 16px; font-size: 11.5px; font-weight: 600; color: #f1f5f9 !important; animation: zxMarquee 22s linear infinite; }
+.zx-fx-ticker:hover .zx-fx-ticker-track, .zx-fx-ticker:active .zx-fx-ticker-track { animation-play-state: paused; }
+.zx-fx-titem { display: inline-flex; align-items: center; gap: 5px; color: #f1f5f9 !important; }
+.zx-fx-titem svg { width: 12px; height: 12px; stroke: #34d399 !important; flex-shrink: 0; }
+.zx-fx-stat, .zx-fx-tile { position: relative !important; overflow: hidden !important; transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease !important; }
+.zx-fx-stat::before, .zx-fx-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--zx-tone, #e11d48); pointer-events: none; }
+.zx-fx-watermark { position: absolute; bottom: -6px; right: -5px; width: 44px; height: 44px; opacity: 0.10; pointer-events: none; stroke: var(--zx-tone, #94a3b8) !important; fill: none !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-watermark { opacity: 0.12; }
+.zx-fx-badge { position: absolute; top: 7px; right: 7px; padding: 2px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.25; text-transform: uppercase; color: var(--zx-badge-fg, #fff) !important; background: var(--zx-badge-bg, #e11d48); border: 1px solid var(--zx-badge-bd, transparent); pointer-events: none; z-index: 2; }
+.zx-fx-blue { --zx-tone: #38bdf8; } .zx-fx-teal { --zx-tone: #2dd4bf; } .zx-fx-rose { --zx-tone: #fb7185; } .zx-fx-gold { --zx-tone: #f59e0b; }
+.zx-fx-ff { --zx-tone: #f97316; --zx-badge-fg: #ffedd5; --zx-badge-bg: rgba(249,115,22,0.24); --zx-badge-bd: rgba(251,146,60,0.5); }
+.zx-fx-codm { --zx-tone: #06b6d4; --zx-badge-fg: #cffafe; --zx-badge-bg: rgba(6,182,212,0.24); --zx-badge-bd: rgba(34,211,238,0.5); }
+.zx-fx-tasks { --zx-tone: #8b5cf6; --zx-badge-fg: #ede9fe; --zx-badge-bg: rgba(139,92,246,0.26); --zx-badge-bd: rgba(167,139,250,0.5); }
+.zx-fx-wallet { --zx-tone: #10b981; --zx-badge-fg: #d1fae5; --zx-badge-bg: rgba(16,185,129,0.24); --zx-badge-bd: rgba(52,211,153,0.5); }
+html:not([data-theme="light"]):not(.light-theme):not(.light) body:not([data-theme="light"]):not(.light-theme):not(.light) .zx-fx-stat,
+html:not([data-theme="light"]):not(.light-theme):not(.light) body:not([data-theme="light"]):not(.light-theme):not(.light) .zx-fx-tile {
+  background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--zx-tone) 15%, transparent) 0%, transparent 62%), linear-gradient(160deg, rgba(17, 24, 39, 0.94), rgba(15, 23, 42, 0.92)) !important;
+  border: 1px solid color-mix(in srgb, var(--zx-tone) 32%, rgba(148, 163, 184, 0.16)) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+}
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-stat,
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-tile {
+  background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--zx-tone) 11%, transparent) 0%, transparent 65%), #ffffff !important;
+  border: 1px solid color-mix(in srgb, var(--zx-tone) 26%, #e2e8f0) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-ff { --zx-badge-fg: #c2410c; --zx-badge-bg: #ffedd5; --zx-badge-bd: #fdba74; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-codm { --zx-badge-fg: #0e7490; --zx-badge-bg: #cffafe; --zx-badge-bd: #67e8f9; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-tasks { --zx-badge-fg: #6d28d9; --zx-badge-bg: #ede9fe; --zx-badge-bd: #c4b5fd; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-wallet { --zx-badge-fg: #047857; --zx-badge-bg: #d1fae5; --zx-badge-bd: #6ee7b7; }
+.zx-fx-num { font-variant-numeric: tabular-nums !important; letter-spacing: -0.3px !important; color: var(--zx-tone) !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-blue .zx-fx-num { color: #0369a1 !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-teal .zx-fx-num { color: #0f766e !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-rose .zx-fx-num { color: #be123c !important; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-gold .zx-fx-num { color: #b45309 !important; }
+.zx-fx-profile-card { border-left: 4px solid #e11d48 !important; }
+.zx-fx-refer, .zx-fx-refer * { color: #ffffff !important; }
+.zx-fx-refer { background: linear-gradient(135deg, #4338ca 0%, #7c3aed 55%, #be123c 100%) !important; border: 1px solid rgba(196, 181, 253, 0.45) !important; box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28) !important; }
+.zx-fx-enter { animation: zxSoftRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.zx-fx-ripple { position: absolute; border-radius: 50%; transform: scale(0); pointer-events: none; background: rgba(255, 255, 255, 0.28); animation: zxRipple 0.46s ease-out forwards; z-index: 3; }
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-tile .zx-fx-ripple,
+:is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-fx-stat .zx-fx-ripple { background: rgba(225, 29, 72, 0.14); }
+:is(.bottom-nav, .mobile-nav, nav.fixed-bottom, footer.bottom-nav) a.active { position: relative !important; }
+:is(.bottom-nav, .mobile-nav, nav.fixed-bottom, footer.bottom-nav) a.active::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 2.5px; border-radius: 0 0 999px 999px; background: linear-gradient(90deg, #e11d48, #10b981); }
+@keyframes zxLivePulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); } 70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+@keyframes zxHeroSweep { 0%, 55% { left: -65%; } 85%, 100% { left: 135%; } }
+@keyframes zxBtnSheen { 0%, 58% { left: -80%; } 88%, 100% { left: 140%; } }
+@keyframes zxMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes zxSoftRise { from { opacity: 0.4; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes zxRipple { to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zx-fx-hero::after, .zx-fx-cta::after, .zx-fx-live-dot, .zx-fx-ticker-track, .zx-fx-enter { animation: none !important; } }
+/* === END ZX PRO ESPORTS MAKEOVER V1 === */

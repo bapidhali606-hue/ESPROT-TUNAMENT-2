@@ -1,0 +1,8 @@
+.env
+.env.*
+!*.env.example
+firebase_key.json
+instance/*.db
+instance/*.db-*
+__pycache__/
+*.py[cod]

@@ -1,0 +1,2773 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#070A10">
+  <title>{% block title %}{{ site.platform_name }} — Esports{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ dynamic_site_logo }}">
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261230">
+
+<style id="zxCustomSvgNav">
+  .zx-nav-svg{width:19px;height:19px;display:block;flex-shrink:0;}
+  .bottom-nav a .nav-ico{display:inline-flex;align-items:center;justify-content:center;color:#aeb8c8;transition:color .18s,filter .18s;}
+  .bottom-nav a.active .nav-ico{color:#38bdf8;filter:drop-shadow(0 0 4px rgba(56,189,248,.35));}
+  .bottom-nav a{gap:3px;padding:5px 8px;border-radius:10px;}
+  .bottom-nav a span:last-child{font-size:.62rem;letter-spacing:.025em;}
+  .bottom-nav a .nav-ico, nav.bottom-nav a .nav-ico{
+    display:inline-flex;align-items:center;justify-content:center;color:#94a3b8;transition:.2s;
+  }
+  .bottom-nav a.active .nav-ico, nav.bottom-nav a.active .nav-ico{
+    color:#00ff66;filter:drop-shadow(0 0 8px rgba(0,255,102,.65));
+  }
+  .bottom-nav a.active, nav.bottom-nav a.active{
+    color:#38bdf8;background:rgba(0,255,102,.08);border-radius:12px;
+  }
+</style>
+
+<style id="zxNeonLightTheme">
+  /* Subtle Neon Light accents (keeps Light theme bright & Dark theme crisp) */
+  :root{
+    --zx-neon-g:#00e676;
+    --zx-neon-c:#00d4ff;
+  }
+
+  /* Light mode cards, pills & buttons */
+  body:not(.dark):not([data-theme="dark"]) .card,
+  body:not(.dark):not([data-theme="dark"]) .stat-card,
+  body:not(.dark):not([data-theme="dark"]) .panel{
+    border-color:rgba(0,212,255,.35) !important;
+    box-shadow:0 6px 20px rgba(15,23,42,.06), 0 0 12px rgba(0,212,255,.14) !important;
+  }
+
+  body:not(.dark):not([data-theme="dark"]) .btn-primary{
+    box-shadow:0 0 14px rgba(0,212,255,.38), 0 6px 16px rgba(37,99,235,.22) !important;
+  }
+
+  body:not(.dark):not([data-theme="dark"]) .bottom-nav,
+  body:not(.dark):not([data-theme="dark"]) nav.bottom-nav{
+    border-top:1px solid rgba(0,212,255,.38) !important;
+    box-shadow:0 -6px 22px rgba(0,212,255,.14) !important;
+  }
+
+  body:not(.dark):not([data-theme="dark"]) .bottom-nav a.active,
+  body:not(.dark):not([data-theme="dark"]) nav.bottom-nav a.active{
+    box-shadow:0 0 12px rgba(0,230,118,.32), inset 0 0 0 1px rgba(0,230,118,.45) !important;
+    border-radius:12px !important;
+  }
+
+  /* Dark mode subtle neon rim */
+  body.dark .card, body[data-theme="dark"] .card,
+  body.dark .stat-card, body[data-theme="dark"] .stat-card{
+    border-color:rgba(0,230,118,.24) !important;
+    box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 14px rgba(0,230,118,.12) !important;
+  }
+  body.dark .bottom-nav, body[data-theme="dark"] .bottom-nav{
+    border-top:1px solid rgba(0,230,118,.28) !important;
+    box-shadow:0 -8px 24px rgba(0,230,118,.12) !important;
+  }
+</style>
+<style id="zxAcctMiniBtn">
+  header a[href="/account"], .topbar a[href="/account"], nav a[href="/account"]{
+    width:34px !important;height:34px !important;min-width:34px !important;padding:0 !important;
+    border-radius:999px !important;display:inline-flex !important;align-items:center !important;
+    justify-content:center !important;font-size:0 !important;
+    border:1px solid rgba(56,189,248,.45) !important;
+    box-shadow:0 0 12px rgba(56,189,248,.22) !important;
+  }
+  header a[href="/account"] svg, .topbar a[href="/account"] svg, nav a[href="/account"] svg{
+    width:18px !important;height:18px !important;
+  }
+</style>
+<style id="zxAdminCustomTheme">
+:root {
+ --accent: {{ site.theme_primary or '#10B981' }};
+ --accent-hover: {{ site.theme_secondary or '#06B6D4' }};
+ --accent-soft: color-mix(in srgb, {{ site.theme_primary or '#10B981' }} 15%, transparent);
+ --bg: {{ site.theme_background or '#080D17' }};
+ --bg-surface: {{ site.theme_surface or '#111827' }};
+}
+.btn-primary { background:linear-gradient(120deg,var(--accent),var(--accent-hover));color:#06111A;border:0; }
+.btn-primary:hover { filter:brightness(1.08); }
+.bottom-nav a.active { box-shadow:0 0 14px color-mix(in srgb,var(--accent) 28%,transparent); }
+</style>
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- === ZX_VIBRATE_GUARD_V1 === -->
+<script>
+(function() {
+  try {
+    if (navigator.vibrate && !navigator._zxVibrateWrapped) {
+      navigator._zxVibrateWrapped = true;
+      const _origVibrate = navigator.vibrate.bind(navigator);
+      window._zxOrigVibrate = _origVibrate;
+      navigator.vibrate = function(pattern) {
+        try {
+          if (localStorage.getItem("zx_vibrate_enabled") === "0") return false;
+        } catch (e) {}
+        return _origVibrate(pattern);
+      };
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- === END ZX_VIBRATE_GUARD_V1 === -->
+
+</head>
+<body>
+  <div id="zxLoader">
+    <img src="{{ site.loader_logo_url or site.logo_url or '{{ dynamic_site_logo }}' }}" onerror="this.onerror=null;this.src='{{ dynamic_site_logo }}';" class="loader-logo"  alt="{{ site.brand_name or site.platform_name }}" style="border-radius:16px;object-fit:cover;">
+    <span class="loader-title">{{ site.platform_name }}</span>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{{ '/dashboard' if current_user.is_authenticated else '/' }}" class="brand">
+      {% include 'navbar_logo.html' %}
+        <span>{{ site.platform_name }}</span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="icon-btn alert-bell-btn" onclick="enableAlertsAndVibrate(true)" title="Enable Alerts" aria-label="Enable Alerts">🔔</button>
+        {% if current_user.is_authenticated %}
+          <a href="/profile#zxCoinExchangeCard" class="coin-pill" title="Coin Wallet" style="color:#facc15;border-color:rgba(250,204,21,0.38);background:rgba(250,204,21,0.12);">🪙 {{ wallet.coins if wallet else 0 }}</a>
+          <a href="/wallet" class="coin-pill" title="Reward Points Wallet">₹{{ wallet.balance if wallet else 0 }}</a>
+          <a href="/profile" class="btn btn-outline btn-sm" title="Account">ACCOUNT</a>
+        {% else %}
+          <a href="/login" class="btn btn-primary btn-sm">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <div id="toast"></div>
+  <div id="zxModalBg" class="zx-modal-bg"><div id="zxModalBox" class="zx-modal"></div></div>
+  <main class="container">{% block content %}{% endblock %}</main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a href="{{ '/dashboard' if current_user.is_authenticated else '/' }}" class="{{ 'active' if active_nav == 'home' else '' }}" aria-label="Home">
+      <span class="nav-ico"><svg class="zx-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-7h6v7"/></svg></span><span>HOME</span>
+    </a>
+    <a href="/tournaments" class="{{ 'active' if active_nav == 'tournaments' else '' }}" aria-label="Matches">
+      <span class="nav-ico"><svg class="zx-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8M10 18h4"/></svg></span><span>MATCHES</span>
+    </a>
+    <a href="/leaderboard" class="{{ 'active' if active_nav == 'leaderboard' else '' }}" aria-label="Ranks">
+      <span class="nav-ico"><svg class="zx-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-1 9 4.5-2.5 4.5 2.5-1-9"/><path d="m10 8 1.3 1.3L14.5 6"/></svg></span><span>RANKS</span>
+    </a>
+    <a href="/wallet" class="zx-wallet-tab {{ 'active' if request.path.startswith('/wallet') or request.path.startswith('/add-balance') else '' }}" aria-label="Wallet">
+      <span class="nav-ico"><svg class="zx-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 9h19M16 14h2"/></svg></span><span>WALLET</span>
+    </a>
+    <a href="/profile" class="{{ 'active' if active_nav == 'account' else '' }}" aria-label="Account">
+      <span class="nav-ico"><svg class="zx-nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-1.5a7 7 0 0 1 14 0V21Z"/></svg></span><span>ACCOUNT</span>
+    </a>
+  </nav>
+  <script src="/static/js/app.js?v=20261230"></script>
+  {% block scripts %}{% endblock %}
+
+
+<!-- ZX_ONBOARD_WIZARD_START -->
+<style>
+  #zxWizBg{position:fixed;inset:0;z-index:99999;display:none;pointer-events:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.84);backdrop-filter:blur(10px);}
+  #zxWizBg.open{display:flex;pointer-events:auto;}
+  #zxWizBox{width:100%;max-width:340px;border-radius:20px;padding:18px;position:relative;background:linear-gradient(160deg,rgba(15,23,42,.98),rgba(4,9,22,.99));border:1px solid rgba(0,255,102,.35);box-shadow:0 0 26px rgba(0,255,102,.16),0 0 14px rgba(56,189,248,.14),0 22px 48px rgba(0,0,0,.8);color:#f8fafc;font-family:inherit;}
+  .zx-wiz-bars{display:flex;gap:5px;margin-bottom:12px;}
+  .zx-wiz-bars i{flex:1;height:4px;border-radius:99px;background:rgba(148,163,184,.2);display:block;transition:.25s;}
+  .zx-wiz-bars i.on{background:linear-gradient(90deg,#00ff66,#38bdf8);box-shadow:0 0 8px rgba(0,255,102,.7);}
+  .zx-wiz-tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#00ff66;background:rgba(0,255,102,.12);border:1px solid rgba(0,255,102,.35);}
+  .zx-wiz-x{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:9px;border:1px solid rgba(148,163,184,.25);background:rgba(15,23,42,.9);color:#cbd5e1;cursor:pointer;font-size:.85rem;}
+  .zx-wiz-title{margin:11px 0 6px;font-size:1.15rem;font-weight:800;}
+  .zx-wiz-desc{margin:0 0 15px;font-size:.83rem;color:#94a3b8;line-height:1.45;}
+  .zx-wiz-btns{display:flex;flex-direction:column;gap:8px;}
+  .zx-wiz-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 14px;border-radius:12px;font-weight:800;font-size:.86rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:.16s ease;}
+  .zx-wiz-neon{background:linear-gradient(135deg,#00ff66,#10b981);color:#031209;box-shadow:0 0 16px rgba(0,255,102,.34);}
+  .zx-wiz-tg{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#031018;box-shadow:0 0 16px rgba(56,189,248,.32);}
+  .zx-wiz-wa{background:linear-gradient(135deg,#22c55e,#4ade80);color:#04140a;box-shadow:0 0 16px rgba(34,197,94,.3);}
+  .zx-wiz-ghost{background:rgba(15,23,42,.92);color:#e2e8f0;border-color:rgba(148,163,184,.25);}
+  .zx-wiz-msg{margin-top:8px;font-size:.75rem;color:#38bdf8;text-align:center;min-height:15px;}
+</style>
+
+<div id="zxWizBg" aria-modal="true" role="dialog">
+  <div id="zxWizBox">
+    <button type="button" class="zx-wiz-x" id="zxWizClose" aria-label="Close">✕</button>
+    <div class="zx-wiz-bars" id="zxWizBars"></div>
+    <span class="zx-wiz-tag" id="zxWizTag"></span>
+    <h3 class="zx-wiz-title" id="zxWizTitle"></h3>
+    <p class="zx-wiz-desc" id="zxWizDesc"></p>
+    <div class="zx-wiz-btns" id="zxWizBtns"></div>
+    <div class="zx-wiz-msg" id="zxWizMsg"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Hide any legacy multi-button welcome modal so only the 4-step wizard runs
+  document.querySelectorAll("div,section").forEach(el => {
+    if (el.id === "zxWizBg" || el.id === "zxWizBox") return;
+    const txt = (el.innerText || "");
+    if (txt.includes("Join Telegram Channel") && txt.includes("Join WhatsApp Channel") && txt.includes("CONTINUE") && el.offsetHeight < 700) {
+      el.style.setProperty("display", "none", "important");
+    }
+  });
+
+  const bg = document.getElementById("zxWizBg");
+  if (!bg) return;
+
+  const fallback = [
+    {badge:"1 / 4 · WELCOME", title:"Welcome, Player! ⚡", description:"Quick 4-step setup for Room IDs, coins & live match alerts.", button_label:"", button_url:"", button_style:"neon"},
+    {badge:"2 / 4 · TELEGRAM", title:"Join Telegram Channel", description:"Get instant Room ID drops & official updates.", button_label:"✈️ Join Telegram Channel", button_url:"https://t.me/Zx_OM_FF_07", button_style:"tg"},
+    {badge:"3 / 4 · WHATSAPP", title:"Join WhatsApp Channel", description:"Fast squad notices & prize reminders.", button_label:"💬 Join WhatsApp Channel", button_url:"https://wa.me/19289142507", button_style:"wa"},
+    {badge:"4 / 4 · NOTIFICATIONS", title:"Allow Notifications", description:"Never miss a tournament Room ID alert.", button_label:"🔔 Allow Notifications", button_url:"__NOTIFY__", button_style:"neon"}
+  ];
+
+  let steps = fallback, i = 0, cooldownDays = 2;
+  const COOLDOWN_KEY = "zx_om_ff_onboard_until_v1";
+
+  function closeWiz(){
+    const days = Math.max(0, Number(cooldownDays || 0));
+    if (days > 0) {
+      localStorage.setItem(COOLDOWN_KEY, String(Date.now() + days * 86400000));
+    } else {
+      localStorage.removeItem(COOLDOWN_KEY);
+    }
+    localStorage.setItem("zx_om_ff_onboard_v1","1");
+    bg.classList.remove("open");
+  }
+  function clsFor(st){
+    return st==="tg" ? "zx-wiz-tg" : st==="wa" ? "zx-wiz-wa" : st==="ghost" ? "zx-wiz-ghost" : "zx-wiz-neon";
+  }
+
+  function render(){
+    const s = steps[i] || fallback[0];
+    const bars = document.getElementById("zxWizBars");
+    bars.innerHTML = "";
+    steps.forEach((_,k)=>{
+      const el = document.createElement("i");
+      if (k <= i) el.className = "on";
+      bars.appendChild(el);
+    });
+
+    document.getElementById("zxWizTag").textContent = s.badge || ("STEP " + (i+1));
+    document.getElementById("zxWizTitle").textContent = s.title || "";
+    document.getElementById("zxWizDesc").textContent = s.description || "";
+    document.getElementById("zxWizMsg").textContent = "";
+
+    const btns = document.getElementById("zxWizBtns");
+    btns.innerHTML = "";
+
+    if (s.button_url === "__NOTIFY__") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "zx-wiz-btn " + clsFor(s.button_style);
+      b.textContent = s.button_label || "Allow Notifications";
+      b.onclick = async () => {
+        const msg = document.getElementById("zxWizMsg");
+        if (!("Notification" in window)) {
+          msg.textContent = "Notifications not supported here.";
+          setTimeout(closeWiz, 600);
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        msg.textContent = perm === "granted" ? "Notifications enabled!" : "Skipped.";
+        setTimeout(() => { if (i < steps.length - 1) { i++; render(); } else closeWiz(); }, 550);
+      };
+      btns.appendChild(b);
+    } else if (s.button_url) {
+      const a = document.createElement("a");
+      a.href = s.button_url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "zx-wiz-btn " + clsFor(s.button_style);
+      a.textContent = s.button_label || "Open";
+      btns.appendChild(a);
+    }
+
+    const nxt = document.createElement("button");
+    nxt.type = "button";
+    nxt.className = "zx-wiz-btn " + (s.button_url ? "zx-wiz-ghost" : "zx-wiz-neon");
+    nxt.textContent = i < steps.length - 1 ? "Next →" : "CONTINUE";
+    nxt.onclick = () => { if (i < steps.length - 1) { i++; render(); } else closeWiz(); };
+    btns.appendChild(nxt);
+  }
+
+  fetch("/api/onboarding/steps").then(r => r.ok ? r.json() : null).then(j => {
+    if (j && j.ok) {
+      if (Array.isArray(j.steps) && j.steps.length) steps = j.steps;
+      if (typeof j.cooldown_days === "number") cooldownDays = j.cooldown_days;
+    }
+  }).catch(() => {});
+
+  document.getElementById("zxWizClose").onclick = closeWiz;
+  bg.addEventListener("click", e => { if (e.target === bg) closeWiz(); });
+
+  window.zxOpenOnboard = () => { i = 0; render(); bg.classList.add("open"); };
+
+  const untilTs = Number(localStorage.getItem(COOLDOWN_KEY) || "0");
+  if (!untilTs || Date.now() >= untilTs) {
+    setTimeout(window.zxOpenOnboard, 300);
+  }
+})();
+</script>
+<!-- ZX_ONBOARD_WIZARD_END -->
+<!-- ZX_WELCOME_NOTIF_START -->
+<script>
+(function(){
+  const MSG_TITLE = "Welcome to ZX ESPROT";
+  const MSG_BODY  = "Your account is ready. Join matches, earn coins & track room alerts.";
+
+  async function zxFireWelcomeNotif(){
+    try {
+      if (!("Notification" in window)) return;
+      let perm = Notification.permission;
+      if (perm === "default") perm = await Notification.requestPermission();
+      if (perm !== "granted") return;
+
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.showNotification) {
+          await reg.showNotification(MSG_TITLE, {
+            body: MSG_BODY,
+            icon: "{{ dynamic_site_logo }}",
+            badge: "{{ dynamic_site_logo }}",
+            tag: "zx-welcome-esprot"
+          });
+          return;
+        }
+      }
+      new Notification(MSG_TITLE, { body: MSG_BODY, tag: "zx-welcome-esprot" });
+    } catch (_) {}
+  }
+
+  // Mark flag on register/signup form submit
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (!f || !f.action) return;
+    if (/register|signup/i.test(f.action) || /register|signup/i.test(location.pathname)) {
+      localStorage.setItem("zx_pending_welcome_esprot", "1");
+    }
+  }, true);
+
+  // Fire once after account creation redirect
+  const serverFlag = {{ 'true' if session.pop('zx_welcome_notif', False) else 'false' }};
+  const localFlag  = localStorage.getItem("zx_pending_welcome_esprot") === "1";
+  if (serverFlag || localFlag) {
+    localStorage.removeItem("zx_pending_welcome_esprot");
+    window.addEventListener("load", () => setTimeout(zxFireWelcomeNotif, 600), { once: true });
+  }
+})();
+</script>
+<!-- ZX_WELCOME_NOTIF_END -->
+
+<script>
+(function() {
+  const KEY = "zx_onboard_dismissed_v1";
+  function cleanPopup() {
+    document.querySelectorAll("span, div, p, button, a").forEach(el => {
+      if (el.children.length === 0) {
+        const t = (el.textContent || "").trim();
+        if (t.includes("{{ dynamic_site_logo }}")) {
+          el.style.display = "none";
+        } else if (/^continue to website$/i.test(t)) {
+          el.textContent = "CONTINUE";
+        }
+      }
+    });
+    const modal = document.querySelector("[id*='onboard' i], [class*='onboard' i]");
+    if (modal) {
+      if (localStorage.getItem(KEY) === "1") {
+        modal.style.display = "none";
+        modal.remove();
+        return;
+      }
+      modal.querySelectorAll("button, a, .close, [aria-label='Close']").forEach(btn => {
+        if (!btn.dataset.zxBind) {
+          btn.dataset.zxBind = "1";
+          btn.addEventListener("click", () => {
+            const txt = (btn.textContent || "").trim().toLowerCase();
+            if (txt === "×" || txt === "x" || txt === "" || txt.includes("continue") || txt.includes("done") || txt.includes("skip")) {
+              localStorage.setItem(KEY, "1");
+            }
+          });
+        }
+      });
+    }
+  }
+  document.addEventListener("DOMContentLoaded", cleanPopup);
+  setTimeout(cleanPopup, 400);
+})();
+</script>
+
+
+<!-- === FIX BOTTOM NAV ACTIVE + ROUND TOP ACCOUNT ICON === -->
+<style>
+.zx-round-acc-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #0f172a 0%, #be123c 100%) !important;
+  color: #ffffff !important;
+  border: 2px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+  text-decoration: none !important;
+}
+.zx-round-acc-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: #ffffff;
+}
+</style>
+
+<script>
+(function() {
+  function fixNavAndTopAccount() {
+    // 1. Fix Bottom Nav: sudhu current page-er button active rakhbe
+    const path = window.location.pathname.toLowerCase();
+    const navLinks = document.querySelectorAll('.bottom-nav a, .mobile-nav a, nav.fixed-bottom a, footer.bottom-nav a');
+    if (navLinks.length) {
+      let matched = null;
+      navLinks.forEach(a => {
+        const href = (a.getAttribute('href') || '').toLowerCase();
+        if (href && href !== '/' && path.startsWith(href)) {
+          matched = a;
+        } else if ((path === '/' || path.startsWith('/dashboard')) && (href === '/' || href.startsWith('/dashboard'))) {
+          matched = a;
+        }
+      });
+      if (matched) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        matched.classList.add('active');
+      }
+    }
+
+    // 2. Top Navbar ACCOUNT button -> Gol (Round) Profile Logo
+    const header = document.querySelector('header, .navbar, .topbar, .app-header');
+    if (header) {
+      header.querySelectorAll('a, button').forEach(el => {
+        const txt = (el.textContent || '').trim().toUpperCase();
+        if (txt === 'ACCOUNT' && !el.classList.contains('zx-round-acc-btn')) {
+          el.classList.add('zx-round-acc-btn');
+          el.setAttribute('title', 'Account');
+          el.setAttribute('aria-label', 'Account');
+          el.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+        }
+      });
+    }
+  }
+  document.addEventListener('DOMContentLoaded', fixNavAndTopAccount);
+  setTimeout(fixNavAndTopAccount, 200);
+})();
+</script>
+<!-- === END FIX BOTTOM NAV ACTIVE + ROUND TOP ACCOUNT ICON === -->
+
+
+<!-- === ZX_REAL_APP_MODE === -->
+<style>
+  html {
+    height: auto !important;
+    overflow: visible !important;
+    overscroll-behavior-y: auto !important;
+  }
+  body {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y pinch-zoom !important;
+  }
+  main.container {
+    overflow-x: hidden;
+  }
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, .bottom-nav a, .mobile-nav a {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  input, textarea, select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  button:active, .btn:active, .bottom-nav a:active, .mobile-nav a:active, .stat-card:active, .match-card:active {
+    transform: scale(0.96) !important;
+    transition: transform 0.08s ease !important;
+  }
+  .bottom-nav, .mobile-nav, nav.fixed-bottom, footer.bottom-nav {
+    padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+  }
+  @keyframes zxPageFade {
+    from { opacity: 0.8; }
+    to { opacity: 1; }
+  }
+  main.container {
+    /* animation off for smooth scrolling */
+  }
+  #zx-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 2.5px;
+    z-index: 999999;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #e11d48, #06b6d4);
+    transition: width 0.28s ease, opacity 0.18s ease;
+  }
+  #zx-net-bar {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999998;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: #be123c;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    display: none;
+    pointer-events: none;
+  }
+</style>
+
+<div id="zx-progress-bar"></div>
+<div id="zx-net-bar"></div>
+
+<script>
+(function() {
+  const bar = document.getElementById("zx-progress-bar");
+  const netBar = document.getElementById("zx-net-bar");
+  const prefetched = new Set();
+
+  function startBar() {
+    if (!bar) return;
+    bar.style.opacity = "1";
+    bar.style.width = "32%";
+    setTimeout(() => { if (bar.style.opacity === "1") bar.style.width = "76%"; }, 90);
+  }
+  function stopBar() {
+    if (!bar) return;
+    bar.style.width = "100%";
+    setTimeout(() => { bar.style.opacity = "0"; bar.style.width = "0%"; }, 140);
+  }
+
+  function prefetchUrl(href) {
+    if (!href || prefetched.has(href)) return;
+    try {
+      const u = new URL(href, location.origin);
+      if (u.origin !== location.origin || u.href === location.href) return;
+      const p = u.pathname.toLowerCase();
+      return; // dynamic HTML no prefetch (prevents stale balance/rewards)
+      prefetched.add(href);
+      const l = document.createElement("link");
+      l.rel = "prefetch";
+      l.href = u.href;
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
+
+  function shouldTrackLink(a) {
+    if (!a) return false;
+    const raw = (a.getAttribute("href") || "").trim();
+    if (!raw || raw.startsWith("#") || raw.startsWith("javascript:") || raw.startsWith("mailto:") || raw.startsWith("tel:")) return false;
+    if (a.target === "_blank" || a.hasAttribute("download")) return false;
+    try {
+      const u = new URL(raw, location.origin);
+      return u.origin === location.origin && u.href !== location.href;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    const a = e.target.closest("a[href]");
+    if (shouldTrackLink(a)) prefetchUrl(a.href);
+  }, { passive: true });
+
+  document.addEventListener("touchstart", (e) => {
+    const a = e.target.closest("a[href]");
+    if (shouldTrackLink(a)) prefetchUrl(a.href);
+  }, { passive: true });
+
+  document.addEventListener("click", (e) => {
+    const tapEl = e.target.closest(".bottom-nav a, .mobile-nav a, .btn-primary, button[type='submit']");
+    if (tapEl && navigator.vibrate && localStorage.getItem("zx_vibrate_enabled") !== "0") {
+      try { navigator.vibrate(8); } catch (err) {}
+    }
+    const a = e.target.closest("a[href]");
+    if (!e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && shouldTrackLink(a)) {
+      startBar();
+    }
+  });
+
+  window.addEventListener("pageshow", stopBar);
+  window.addEventListener("load", stopBar);
+
+  function syncThemeColor() {
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light"
+      || document.body.getAttribute("data-theme") === "light"
+      || document.documentElement.classList.contains("light")
+      || document.body.classList.contains("light")
+      || document.body.classList.contains("light-theme");
+    meta.setAttribute("content", isLight ? "#ffffff" : "#0b1320");
+  }
+  syncThemeColor();
+  new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  document.addEventListener("DOMContentLoaded", () => {
+    syncThemeColor();
+    new MutationObserver(syncThemeColor).observe(document.body, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  });
+
+  function updateNet() {
+    if (!netBar) return;
+    if (!navigator.onLine) {
+      netBar.style.background = "#be123c";
+      netBar.textContent = "Offline - internet check korun";
+      netBar.style.display = "block";
+    } else if (netBar.style.display === "block") {
+      netBar.style.background = "#059669";
+      netBar.textContent = "Back online";
+      setTimeout(() => { netBar.style.display = "none"; }, 1800);
+    }
+  }
+  window.addEventListener("offline", updateNet);
+  window.addEventListener("online", updateNet);
+  updateNet();
+})();
+</script>
+<!-- === END ZX_REAL_APP_MODE === -->
+
+
+<!-- === ZX_VIBRATE_TOGGLE_V1 === -->
+<script>
+(function() {
+  const VIBE_KEY = "zx_vibrate_enabled";
+  function isVibeOn() {
+    try { return localStorage.getItem(VIBE_KEY) !== "0"; } catch (e) { return true; }
+  }
+  function setVibeOn(on) {
+    try { localStorage.setItem(VIBE_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+  function testBuzz() {
+    try {
+      if (window._zxOrigVibrate) window._zxOrigVibrate(30);
+      else if (navigator.vibrate) navigator.vibrate(30);
+    } catch (e) {}
+  }
+
+  function addVibrateCard() {
+    if (!/\/(account|profile)/i.test(location.pathname)) return;
+    if (document.getElementById("zx-vibrate-card")) return;
+
+    const root = document.querySelector("main") || document.body;
+    let headingEl = null;
+    root.querySelectorAll("h1, h2, h3, h4, h5, p, span, div, strong, b").forEach(el => {
+      if (headingEl) return;
+      if (el.closest("header, nav, .bottom-nav, .mobile-nav, #zx-vibrate-card")) return;
+      if (el.children.length === 0 && (el.textContent || "").trim().toUpperCase() === "NOTIFICATIONS") {
+        headingEl = el;
+      }
+    });
+    if (!headingEl) return;
+
+    const siblingsText = ["CHANGE PASSWORD", "MY JOINED MATCHES", "MY RESULTS", "REFER & EARN"];
+    let card = headingEl;
+    while (card && card.parentElement && card.parentElement !== document.body) {
+      const pText = (card.parentElement.textContent || "").toUpperCase();
+      if (siblingsText.some(s => pText.includes(s))) break;
+      card = card.parentElement;
+    }
+    if (!card || card === document.body) return;
+    if (!card.querySelector('input[type="checkbox"], [role="switch"], .switch, .toggle')) return;
+
+    const clone = card.cloneNode(true);
+    clone.id = "zx-vibrate-card";
+    clone.removeAttribute("for");
+    clone.removeAttribute("onclick");
+    clone.removeAttribute("data-action");
+    clone.removeAttribute("data-href");
+
+    const oldIds = {};
+    clone.querySelectorAll("[id]").forEach(el => {
+      oldIds[el.id] = true;
+      el.removeAttribute("id");
+    });
+    clone.querySelectorAll("[onclick], [onchange], [name], [data-toggle], [data-action]").forEach(el => {
+      el.removeAttribute("onclick");
+      el.removeAttribute("onchange");
+      el.removeAttribute("name");
+      el.removeAttribute("data-toggle");
+      el.removeAttribute("data-action");
+    });
+
+    // Title ar subtitle update
+    let titleDone = false;
+    let subEl = null;
+    clone.querySelectorAll("h1, h2, h3, h4, h5, p, span, div, small, strong, b").forEach(el => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (!titleDone && t.toUpperCase() === "NOTIFICATIONS") {
+        el.textContent = "VIBRATION";
+        titleDone = true;
+      } else if (!subEl && /receive updates|notifications|updates|alerts|turned off|disabled/i.test(t)) {
+        subEl = el;
+      }
+    });
+
+    // Bell icon -> Vibration icon
+    let iconReplaced = false;
+    clone.querySelectorAll("span, div, i").forEach(el => {
+      if (iconReplaced) return;
+      if (el.children.length === 0 && (el.textContent || "").includes("🔔")) {
+        el.textContent = el.textContent.replace("🔔", "📳");
+        iconReplaced = true;
+      }
+    });
+    if (!iconReplaced) {
+      const bellMedia = clone.querySelector("img, svg");
+      if (bellMedia && !bellMedia.closest("label, [role='switch'], .switch")) {
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = "📳";
+        iconSpan.style.fontSize = "20px";
+        iconSpan.style.lineHeight = "1";
+        bellMedia.replaceWith(iconSpan);
+      }
+    }
+
+    const updateSubtitle = (on) => {
+      if (subEl) subEl.textContent = on ? "Vibrate on tap & alerts" : "Vibration is turned off";
+    };
+
+    // Label click bubble stop (Notifications trigger na hoy)
+    clone.querySelectorAll("label").forEach(lbl => {
+      lbl.addEventListener("click", (e) => { e.stopPropagation(); });
+    });
+
+    const chk = clone.querySelector('input[type="checkbox"]');
+    if (chk) {
+      Array.from(chk.classList).forEach(cls => {
+        if (/notif/i.test(cls)) chk.classList.remove(cls);
+      });
+      const newId = "zxVibrateCheckbox";
+      chk.id = newId;
+      clone.querySelectorAll("label[for]").forEach(lbl => {
+        if (oldIds[lbl.getAttribute("for")]) lbl.setAttribute("for", newId);
+      });
+      chk.checked = isVibeOn();
+      updateSubtitle(chk.checked);
+
+      chk.addEventListener("click", (e) => { e.stopPropagation(); });
+      chk.addEventListener("change", (e) => {
+        e.stopPropagation();
+        const on = chk.checked;
+        setVibeOn(on);
+        updateSubtitle(on);
+        if (on) testBuzz();
+      });
+
+      clone.style.cursor = "pointer";
+      clone.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (e.target.closest("label, input, button, [role='switch']")) return;
+        chk.click();
+      });
+    } else {
+      const btn = clone.querySelector('[role="switch"], button, .switch, .toggle');
+      if (btn) {
+        const applyBtnState = (on) => {
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+          ["active", "on", "enabled", "is-on", "checked"].forEach(cls => {
+            if (on && card.querySelector("." + cls)) btn.classList.add(cls);
+            if (!on) btn.classList.remove(cls);
+          });
+          updateSubtitle(on);
+        };
+        applyBtnState(isVibeOn());
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const next = !isVibeOn();
+          setVibeOn(next);
+          applyBtnState(next);
+          if (next) testBuzz();
+        });
+      }
+    }
+
+    const parentStyle = getComputedStyle(card.parentElement);
+    const hasGap = (parentStyle.display.includes("flex") || parentStyle.display.includes("grid"))
+      && parseFloat(parentStyle.rowGap || parentStyle.gap || "0") > 0;
+    const origMt = parseFloat(getComputedStyle(card).marginTop || "0");
+    const origMb = parseFloat(getComputedStyle(card).marginBottom || "0");
+    if (!hasGap && origMt === 0 && origMb === 0) {
+      clone.style.marginTop = "12px";
+    }
+
+    card.insertAdjacentElement("afterend", clone);
+  }
+
+  document.addEventListener("DOMContentLoaded", addVibrateCard);
+  setTimeout(addVibrateCard, 200);
+})();
+</script>
+<!-- === END ZX_VIBRATE_TOGGLE_V1 === -->
+
+<!-- === ZX_EMOJI_TO_SVG_V1 === -->
+<style>
+  .zx-svg-ico {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.18em;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+  }
+  .zx-ico-coin {
+    color: #d97706 !important;
+  }
+  .zx-ico-vip {
+    color: #ca8a04 !important;
+  }
+  /* Fix washed-out round Account button in light & dark mode */
+  html body header .zx-round-acc-btn,
+  html body .navbar .zx-round-acc-btn,
+  html body .topbar .zx-round-acc-btn,
+  html body .app-header .zx-round-acc-btn,
+  html[data-theme="light"] body a.zx-round-acc-btn,
+  html[data-theme="light"] body button.zx-round-acc-btn,
+  body.light-theme a.zx-round-acc-btn,
+  body.light-theme button.zx-round-acc-btn,
+  body.light a.zx-round-acc-btn,
+  body.light button.zx-round-acc-btn {
+    background: linear-gradient(135deg, #0f172a 0%, #be123c 100%) !important;
+    color: #ffffff !important;
+    border: 2px solid #ffffff !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important;
+  }
+  html body .zx-round-acc-btn svg {
+    stroke: #ffffff !important;
+    color: #ffffff !important;
+  }
+</style>
+
+<script>
+(function() {
+  const ICONS = {
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><line x1="2" x2="22" y1="2" y2="22"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 1.5 5 4.5a2.5 2.5 0 0 1-5 0"/><path d="M12 6v12"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+    vibrate: '<rect width="10" height="16" x="7" y="4" rx="2"/><path d="m2 8 2 2-2 2 2 2-2 2"/><path d="m22 8-2 2 2 2-2 2 2 2"/>',
+    gamepad: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><rect width="20" height="12" x="2" y="6" rx="6"/>',
+    trophy: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+    wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    card: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+    crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+    zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    rupee: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+    banknote: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    unlock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+    megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    msg: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    check: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
+    xCircle: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    warn: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    rocket: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    clipboard: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+    phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+    headphones: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    sparkles: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>',
+    refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    crosshair: '<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    trending: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    swords: '<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/>',
+    lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    package: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>'
+  };
+
+  const RAW_MAP = {
+    "🔔": "bell", "🔕": "bellOff",
+    "🪙": "coin", "💰": "coin", "💵": "banknote", "💸": "banknote", "💲": "rupee",
+    "🔑": "key", "🗝": "key", "🔐": "key",
+    "📳": "vibrate",
+    "🎮": "gamepad", "🕹": "gamepad",
+    "🏆": "trophy", "🥇": "award", "🥈": "award", "🥉": "award", "🎖": "award", "🏅": "award",
+    "💳": "card", "👛": "wallet", "💼": "wallet",
+    "👑": "crown",
+    "📊": "chart", "📈": "trending", "📉": "chart",
+    "🎁": "gift", "🎉": "sparkles", "🎊": "sparkles", "✨": "sparkles",
+    "⚡": "zap",
+    "📷": "camera", "📸": "camera", "🖼": "camera",
+    "🔒": "lock", "🔓": "unlock", "🛡": "shield",
+    "🔥": "flame", "🎯": "target", "💀": "crosshair", "☠": "crosshair", "⚔": "swords",
+    "⭐": "star", "🌟": "star", "💎": "gem",
+    "📢": "megaphone", "📣": "megaphone",
+    "💬": "msg", "📩": "mail", "✉": "mail", "📧": "mail",
+    "⚙": "settings", "🛠": "settings", "🔧": "settings",
+    "👤": "user", "👥": "users", "🤝": "users",
+    "🏠": "home", "🏡": "home",
+    "🔍": "search", "🔎": "search",
+    "✅": "check", "✔": "check", "☑": "check",
+    "❌": "xCircle", "✖": "xCircle",
+    "⚠": "warn", "ℹ": "info", "🚫": "ban", "⛔": "ban",
+    "🚀": "rocket", "🌙": "moon", "☀": "sun",
+    "📋": "clipboard", "📝": "edit", "✏": "edit", "📄": "clipboard",
+    "📱": "phone", "☎": "headphones", "📞": "headphones", "🎧": "headphones",
+    "🗑": "trash", "🚪": "logout",
+    "⏰": "clock", "⏱": "clock", "⏳": "clock", "🕒": "clock",
+    "📅": "calendar", "📆": "calendar",
+    "🔗": "link", "🔄": "refresh", "🔁": "refresh",
+    "🌐": "globe", "🏁": "flag", "🚩": "flag",
+    "👁": "eye", "📍": "pin", "📌": "pin",
+    "📤": "upload", "📥": "download",
+    "💡": "lightbulb", "📦": "package"
+  };
+
+  const MAP = {};
+  Object.keys(RAW_MAP).forEach(k => {
+    MAP[k.replace(/\uFE0F/g, "")] = RAW_MAP[k];
+  });
+
+  const keys = Object.keys(MAP).sort((a, b) => b.length - a.length)
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const EMOJI_RE = new RegExp("(?:" + keys.join("|") + ")\\uFE0F?", "g");
+
+  const SKIP_TAGS = {
+    SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1,
+    OPTION: 1, TITLE: 1, CODE: 1, PRE: 1, NOSCRIPT: 1, SVG: 1
+  };
+
+  function makeSvg(iconName) {
+    const body = ICONS[iconName];
+    if (!body) return null;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.9");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    let cls = "zx-svg-ico";
+    if (iconName === "coin") cls += " zx-ico-coin";
+    else if (iconName === "crown") cls += " zx-ico-vip";
+    svg.setAttribute("class", cls);
+    svg.innerHTML = body;
+    return svg;
+  }
+
+  let busy = false;
+  function replaceTextNode(node) {
+    if (!node || node.nodeType !== 3) return;
+    const parent = node.parentElement;
+    if (!parent || SKIP_TAGS[parent.tagName] || parent.isContentEditable) return;
+    if (parent.closest("svg, [data-no-svg-emoji], .no-svg-emoji")) return;
+
+    const val = node.nodeValue;
+    if (!val) return;
+    EMOJI_RE.lastIndex = 0;
+    if (!EMOJI_RE.test(val)) return;
+
+    const frag = document.createDocumentFragment();
+    let lastIdx = 0;
+    EMOJI_RE.lastIndex = 0;
+    let m;
+    while ((m = EMOJI_RE.exec(val)) !== null) {
+      if (m.index > lastIdx) {
+        frag.appendChild(document.createTextNode(val.slice(lastIdx, m.index)));
+      }
+      const key = m[0].replace(/\uFE0F/g, "");
+      const svg = makeSvg(MAP[key]);
+      if (svg) frag.appendChild(svg);
+      else frag.appendChild(document.createTextNode(m[0]));
+      lastIdx = m.index + m[0].length;
+    }
+    if (lastIdx < val.length) {
+      frag.appendChild(document.createTextNode(val.slice(lastIdx)));
+    }
+    busy = true;
+    node.parentNode.replaceChild(frag, node);
+    busy = false;
+  }
+
+  function scan(root) {
+    if (!root) return;
+    if (root.nodeType === 3) {
+      replaceTextNode(root);
+      return;
+    }
+    if (root.nodeType !== 1 || SKIP_TAGS[root.tagName]) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const list = [];
+    let n;
+    while ((n = walker.nextNode())) list.push(n);
+    list.forEach(replaceTextNode);
+  }
+
+  function boot() {
+    scan(document.body);
+    setTimeout(() => scan(document.body), 280);
+    const obs = new MutationObserver((muts) => {
+      if (busy) return;
+      for (const mut of muts) {
+        if (mut.type === "characterData") replaceTextNode(mut.target);
+        else if (mut.addedNodes && mut.addedNodes.length) {
+          mut.addedNodes.forEach(node => scan(node));
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- === END ZX_EMOJI_TO_SVG_V1 === -->
+<!-- === ZX_WALLET_PILL_ICON_V1 === -->
+<style>
+  .zx-balance-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+  .zx-wallet-pill-ico {
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    flex-shrink: 0 !important;
+    display: inline-block !important;
+    stroke: #34d399 !important;
+    fill: none !important;
+  }
+  :is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-wallet-pill-ico {
+    stroke: #059669 !important;
+  }
+</style>
+
+<script>
+(function() {
+  const AMT_RE = /^₹\s*\d[\d,]*(?:\.\d+)?$/;
+  let busy = false;
+
+  function makeWalletSvg() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "zx-wallet-pill-ico");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>';
+    return svg;
+  }
+
+  function addWalletIcon() {
+    if (busy) return;
+    const headers = document.querySelectorAll("header, .navbar, .topbar, .app-header, .site-header");
+    headers.forEach(header => {
+      if (header.closest(".bottom-nav, .mobile-nav")) return;
+      header.querySelectorAll("a, button, span, div").forEach(el => {
+        if (el.closest(".zx-round-acc-btn")) return;
+        const txt = (el.textContent || "").trim();
+        if (!AMT_RE.test(txt)) return;
+        const hasMatchChild = Array.from(el.children).some(ch => AMT_RE.test((ch.textContent || "").trim()));
+        if (hasMatchChild) return;
+        const pill = el.closest("a, button");
+        const target = (pill && header.contains(pill) && AMT_RE.test((pill.textContent || "").trim())) ? pill : el;
+        if (target.querySelector(".zx-wallet-pill-ico, svg, img")) return;
+        busy = true;
+        target.classList.add("zx-balance-pill");
+        target.insertBefore(makeWalletSvg(), target.firstChild);
+        busy = false;
+      });
+    });
+  }
+
+  function boot() {
+    addWalletIcon();
+    setTimeout(addWalletIcon, 250);
+    document.querySelectorAll("header, .navbar, .topbar, .app-header, .site-header").forEach(h => {
+      new MutationObserver(() => {
+        if (!busy) addWalletIcon();
+      }).observe(h, { childList: true, subtree: true, characterData: true });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- === END ZX_WALLET_PILL_ICON_V1 === -->
+<!-- === ZX_REWARD_CLAIM_SYNC_V1 === -->
+<script>
+(function() {
+  if (window._zxRewardSyncLoaded) return;
+  window._zxRewardSyncLoaded = true;
+
+  // Back button (bfcache) stale reward/balance fix
+  window.addEventListener("pageshow", function(e) {
+    if (e.persisted && !/^\/(admin|login|register)/.test(location.pathname)) {
+      location.reload();
+    }
+  });
+
+  function firstDefined() {
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i] !== null && arguments[i] !== undefined && arguments[i] !== "") {
+        return arguments[i];
+      }
+    }
+    return undefined;
+  }
+
+  function showClaimToast(msg, isPending) {
+    var el = document.getElementById("zx-claim-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "zx-claim-toast";
+      el.style.cssText = [
+        "position:fixed",
+        "top:68px",
+        "left:50%",
+        "transform:translateX(-50%) translateY(-10px)",
+        "z-index:999999",
+        "display:flex",
+        "align-items:center",
+        "gap:8px",
+        "padding:10px 16px",
+        "border-radius:12px",
+        "font-size:13px",
+        "font-weight:700",
+        "color:#ffffff",
+        "box-shadow:0 10px 26px rgba(15,23,42,0.28)",
+        "opacity:0",
+        "pointer-events:none",
+        "transition:opacity 0.18s ease, transform 0.18s ease",
+        "max-width:90vw"
+      ].join(";");
+      document.body.appendChild(el);
+    }
+    el.style.background = isPending ? "#b45309" : "#059669";
+    el.style.border = isPending ? "1px solid #fcd34d" : "1px solid #6ee7b7";
+    var ico = isPending
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+    el.innerHTML = ico + "<span></span>";
+    el.querySelector("span").textContent = msg;
+    el.style.opacity = "1";
+    el.style.transform = "translateX(-50%) translateY(0)";
+    clearTimeout(el._zxT);
+    el._zxT = setTimeout(function() {
+      el.style.opacity = "0";
+      el.style.transform = "translateX(-50%) translateY(-10px)";
+    }, 2800);
+  }
+
+  function replacePillText(el, re, newText) {
+    if (!el) return false;
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = walker.nextNode())) {
+      if (re.test((n.nodeValue || "").trim())) {
+        n.nodeValue = n.nodeValue.replace(re, newText);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function findHeaderPills(rootDoc) {
+    var header = rootDoc.querySelector("header, .navbar, .topbar, .app-header, .site-header");
+    var balEl = null, coinEl = null;
+    if (!header) return { balEl: null, coinEl: null };
+    var candidates = header.querySelectorAll("a, button, span, div");
+    candidates.forEach(function(el) {
+      if (el.closest(".zx-round-acc-btn")) return;
+      var txt = (el.textContent || "").trim();
+      if (!balEl && /^₹\s*\d[\d,]*(?:\.\d+)?$/.test(txt)) {
+        var hasChildBal = Array.prototype.some.call(el.children, function(ch) {
+          return /^₹\s*\d[\d,]*(?:\.\d+)?$/.test((ch.textContent || "").trim());
+        });
+        if (!hasChildBal) balEl = el;
+      }
+      if (!coinEl && /^(?:🪙\s*)?\d[\d,]*$/.test(txt) && txt.replace(/[^\d]/g, "").length <= 8) {
+        var hasChildNum = Array.prototype.some.call(el.children, function(ch) {
+          return /^(?:🪙\s*)?\d[\d,]*$/.test((ch.textContent || "").trim());
+        });
+        if (!hasChildNum) {
+          var wrap = el.closest("a, button") || el.parentElement;
+          var scope = (wrap && header.contains(wrap)) ? wrap : el.parentElement;
+          if (scope && header.contains(scope) && (
+            el.querySelector(".zx-ico-coin") ||
+            scope.querySelector(".zx-ico-coin") ||
+            /🪙/.test(scope.textContent || "") ||
+            /coin|reward|point/i.test((scope.getAttribute("href") || "") + " " + String(scope.className || "") + " " + (scope.getAttribute("title") || ""))
+          )) {
+            coinEl = el;
+          }
+        }
+      }
+    });
+    return { balEl: balEl, coinEl: coinEl };
+  }
+
+  function applyLiveNumbers(newBal, newCoins) {
+    var live = findHeaderPills(document);
+    if (live.balEl && newBal !== null && newBal !== undefined && newBal !== "") {
+      var s = String(newBal).trim();
+      var formatted = s.charAt(0) === "₹" ? s : "₹" + s;
+      replacePillText(live.balEl, /₹\s*\d[\d,]*(?:\.\d+)?/, formatted);
+    }
+    if (live.coinEl && newCoins !== null && newCoins !== undefined && newCoins !== "") {
+      replacePillText(live.coinEl, /\d[\d,]*/, String(newCoins).trim());
+    }
+  }
+
+  function syncHeaderFromServer() {
+    if (document.visibilityState !== "visible") return;
+    fetch(location.href, { cache: "no-store", headers: { "X-ZX-Sync": "1" } })
+      .then(function(r) { return r.ok ? r.text() : null; })
+      .then(function(htmlText) {
+        if (!htmlText) return;
+        var doc = new DOMParser().parseFromString(htmlText, "text/html");
+        var fresh = findHeaderPills(doc);
+        var balTxt = fresh.balEl ? (fresh.balEl.textContent || "").trim() : "";
+        var coinTxt = fresh.coinEl ? (fresh.coinEl.textContent || "").trim() : "";
+        var balMatch = balTxt.match(/₹\s*\d[\d,]*(?:\.\d+)?/);
+        var coinMatch = coinTxt.match(/\d[\d,]*/);
+        applyLiveNumbers(balMatch ? balMatch[0] : null, coinMatch ? coinMatch[0] : null);
+      })
+      .catch(function() {});
+  }
+
+  if (window.fetch) {
+    var origFetch = window.fetch.bind(window);
+    var CLAIM_URL_RE = /(reward|claim|offer|task|bonus|coin|exchange|redeem|point)/i;
+    window.fetch = function() {
+      var args = arguments;
+      var urlRaw = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url ? args[0].url : "");
+      var method = ((args[1] && args[1].method) || (args[0] && args[0].method) || "GET").toUpperCase();
+      var isSyncCall = args[1] && args[1].headers && args[1].headers["X-ZX-Sync"];
+      var promise = origFetch.apply(window, args);
+
+      if (method === "POST" && !isSyncCall && CLAIM_URL_RE.test(urlRaw) && !/\/(admin|logout)/i.test(urlRaw)) {
+        promise.then(function(res) {
+          if (!res || !res.ok) return;
+          res.clone().json().then(function(data) {
+            if (!data || typeof data !== "object") return;
+            var ok = data.ok === true || data.success === true || data.status === "ok" || data.status === "success";
+            if (!ok) return;
+            var msg = String(data.message || data.msg || "Reward claimed!");
+            var isPending = data.pending === true || /pending|review|approv/i.test(msg);
+            showClaimToast(msg, isPending);
+            if (!isPending && navigator.vibrate) {
+              try { navigator.vibrate([15, 30, 20]); } catch (e) {}
+            }
+            var bal = firstDefined(
+              data.wallet_balance, data.new_balance, data.balance, data.inr_balance,
+              data.user && data.user.wallet_balance
+            );
+            var coins = firstDefined(
+              data.coins, data.new_coins, data.reward_coins, data.reward_points, data.points,
+              data.user && data.user.coins
+            );
+            if (bal !== undefined || coins !== undefined) {
+              applyLiveNumbers(bal, coins);
+            }
+            setTimeout(syncHeaderFromServer, 180);
+          }).catch(function() {});
+        }).catch(function() {});
+      }
+      return promise;
+    };
+  }
+})();
+</script>
+<!-- === END ZX_REWARD_CLAIM_SYNC_V1 === -->
+<!-- === ZX_PROFILE_PHOTOS_V1 === -->
+<style>
+  .zx-round-acc-btn img.zx-acc-avatar {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  .zx-lb-player-flex {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    min-width: 140px;
+  }
+  .zx-lb-text {
+    min-width: 0;
+    line-height: 1.32;
+  }
+  .zx-lb-acc-row {
+    display: block;
+    margin: 2px 0 3px;
+    line-height: 1.2;
+  }
+  .zx-lb-acc-id {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.25px;
+    white-space: nowrap;
+    color: #67e8f9;
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(6, 182, 212, 0.32);
+  }
+  .zx-lb-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 2px solid rgba(148, 163, 184, 0.45) !important;
+    background: #1e293b !important;
+    flex-shrink: 0;
+  }
+  .zx-lb-avatar-fallback {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    background: linear-gradient(135deg, #334155 0%, #be123c 100%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.25) !important;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  :is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-lb-avatar {
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  }
+  :is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-lb-avatar-fallback {
+    border-color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
+  }
+  :is(html[data-theme="light"], body[data-theme="light"], html.light-theme, body.light-theme, html.light, body.light) .zx-lb-acc-id {
+    color: #0f172a !important;
+    background: #e2e8f0 !important;
+    border-color: #cbd5e1 !important;
+  }
+</style>
+
+<script>
+window.ZX_USER_AVATAR = {{ (zx_user_avatar or "") | tojson }};
+(function() {
+  const userAvatar = (window.ZX_USER_AVATAR || "").trim();
+
+  function applyTopAccountAvatar() {
+    if (!userAvatar) return;
+    const header = document.querySelector("header, .navbar, .topbar, .app-header, .site-header");
+    if (!header) return;
+    const btn = header.querySelector(".zx-round-acc-btn");
+    if (!btn || btn.dataset.zxAvSet === userAvatar || btn.dataset.zxAvSet === "err") return;
+    const origHtml = btn.innerHTML;
+    const img = document.createElement("img");
+    img.className = "zx-acc-avatar";
+    img.src = userAvatar;
+    img.alt = "Profile";
+    img.onerror = function() {
+      btn.innerHTML = origHtml;
+      btn.dataset.zxAvSet = "err";
+    };
+    btn.innerHTML = "";
+    btn.appendChild(img);
+    btn.dataset.zxAvSet = userAvatar;
+  }
+
+  function makeFallback(name) {
+    const sp = document.createElement("span");
+    sp.className = "zx-lb-avatar-fallback";
+    const cleaned = (name || "").trim();
+    const ch = cleaned ? Array.from(cleaned)[0] : "P";
+    sp.textContent = ch.toUpperCase();
+    return sp;
+  }
+
+  function isLeaderboardPage() {
+    const p = location.pathname.toLowerCase();
+    if (p.includes("leaderboard") || p.includes("rank")) return true;
+    const t = (document.title || "").toLowerCase();
+    if (t.includes("leaderboard")) return true;
+    const h = document.querySelector("h1, h2, h3");
+    return !!(h && /leaderboard/i.test(h.textContent || ""));
+  }
+
+  function extractRowUserId(row) {
+    const direct = row.getAttribute("data-user-id") || row.getAttribute("data-uid-pk");
+    if (direct && /^\d+$/.test(direct.trim())) return direct.trim();
+    const child = row.querySelector("[data-user-id]");
+    if (child) {
+      const v = (child.getAttribute("data-user-id") || "").trim();
+      if (/^\d+$/.test(v)) return v;
+    }
+    const link = row.querySelector('a[href*="/user/"], a[href*="/player/"], a[href*="/profile/"]');
+    if (link) {
+      const m = (link.getAttribute("href") || "").match(/\/(?:user|player|profile)\/(\d+)/i);
+      if (m) return m[1];
+    }
+    return "";
+  }
+
+  function pickFromList(list, cursorMap, key) {
+    if (!Array.isArray(list) || !list.length) return "";
+    const idx = cursorMap[key] || 0;
+    const val = list[Math.min(idx, list.length - 1)];
+    cursorMap[key] = idx + 1;
+    return val || "";
+  }
+
+  function insertAccountId(td, accId) {
+    if (!accId || td.dataset.zxAccDone === "1") return;
+    const textWrap = td.querySelector(".zx-lb-text") || td;
+    if (/\bID\s*:/i.test(textWrap.textContent || "")) {
+      td.dataset.zxAccDone = "1";
+      return;
+    }
+    const rowDiv = document.createElement("div");
+    rowDiv.className = "zx-lb-acc-row";
+    const badge = document.createElement("span");
+    badge.className = "zx-lb-acc-id";
+    badge.textContent = "ID: " + accId;
+    rowDiv.appendChild(badge);
+
+    let uidNode = null;
+    for (const ch of Array.from(textWrap.childNodes)) {
+      if (/uid\s*:/i.test(ch.textContent || "")) {
+        uidNode = ch;
+        break;
+      }
+    }
+    if (uidNode) {
+      textWrap.insertBefore(rowDiv, uidNode);
+    } else {
+      textWrap.appendChild(rowDiv);
+    }
+    td.dataset.zxAccDone = "1";
+  }
+
+  function enhanceLeaderboard(data) {
+    const byUid = (data && data.by_uid) || {};
+    const byName = (data && data.by_name) || {};
+    const accByUserId = (data && data.acc_by_user_id) || {};
+    const accByUid = (data && data.acc_by_uid) || {};
+    const accByName = (data && data.acc_by_name) || {};
+
+    document.querySelectorAll("table").forEach(table => {
+      const usedByUid = {};
+      const usedByName = {};
+      let playerIdx = -1;
+      const ths = table.querySelectorAll("thead th, tr th");
+      ths.forEach((th, idx) => {
+        if (playerIdx === -1 && /player/i.test((th.textContent || "").trim())) {
+          playerIdx = idx;
+        }
+      });
+      const tbody = table.tBodies && table.tBodies[0];
+      if (!tbody) return;
+      Array.from(tbody.rows).forEach(row => {
+        if (!row.cells || row.cells.length < 2) return;
+        let idx = playerIdx;
+        if (idx === -1) {
+          for (let i = 0; i < row.cells.length; i++) {
+            if (/uid\s*:/i.test(row.cells[i].textContent || "")) {
+              idx = i;
+              break;
+            }
+          }
+        }
+        if (idx === -1 || !row.cells[idx]) return;
+        const td = row.cells[idx];
+        if (td.hasAttribute("colspan")) return;
+
+        const raw = (td.innerText || td.textContent || "").trim();
+        if (!raw || /no players|no data|no records|empty/i.test(raw)) return;
+
+        const uidM = raw.match(/UID\s*:\s*([A-Za-z0-9_-]+)/i);
+        const uid = uidM ? uidM[1].trim() : "";
+
+        const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        let name = "";
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i].replace(/UID\s*:.*$/i, "").replace(/\bID\s*:.*$/i, "").trim();
+          if (ln && !/^\d{6,}$/.test(ln)) {
+            name = ln;
+            break;
+          }
+        }
+        const nameKey = name.toLowerCase();
+
+        // 1. Avatar wrap (skip if already wrapped or already has img)
+        if (!td.querySelector(".zx-lb-player-flex, img")) {
+          const avUrl = (uid && byUid[uid]) || (nameKey && byName[nameKey]) || "";
+          let avNode;
+          if (avUrl) {
+            const img = document.createElement("img");
+            img.className = "zx-lb-avatar";
+            img.src = avUrl;
+            img.alt = name || "Player";
+            img.loading = "lazy";
+            img.onerror = function() {
+              img.replaceWith(makeFallback(name));
+            };
+            avNode = img;
+          } else {
+            avNode = makeFallback(name);
+          }
+
+          const flex = document.createElement("div");
+          flex.className = "zx-lb-player-flex";
+          const textWrap = document.createElement("div");
+          textWrap.className = "zx-lb-text";
+          while (td.firstChild) {
+            textWrap.appendChild(td.firstChild);
+          }
+          flex.appendChild(avNode);
+          flex.appendChild(textWrap);
+          td.appendChild(flex);
+        }
+
+        // 2. Account ID badge
+        if (td.dataset.zxAccDone === "1") {
+          if (uid) usedByUid[uid] = (usedByUid[uid] || 0) + 1;
+          if (nameKey) usedByName[nameKey] = (usedByName[nameKey] || 0) + 1;
+          return;
+        }
+
+        const userPk = extractRowUserId(row);
+        let accId = "";
+        if (userPk && accByUserId[userPk]) {
+          accId = accByUserId[userPk];
+          if (uid) usedByUid[uid] = (usedByUid[uid] || 0) + 1;
+          if (nameKey) usedByName[nameKey] = (usedByName[nameKey] || 0) + 1;
+        } else if (uid && accByUid[uid] && accByUid[uid].length) {
+          accId = pickFromList(accByUid[uid], usedByUid, uid);
+          if (nameKey) usedByName[nameKey] = (usedByName[nameKey] || 0) + 1;
+        } else if (nameKey && accByName[nameKey] && accByName[nameKey].length) {
+          accId = pickFromList(accByName[nameKey], usedByName, nameKey);
+        }
+
+        if (accId) {
+          insertAccountId(td, accId);
+        }
+      });
+    });
+  }
+
+  function boot() {
+    applyTopAccountAvatar();
+    setTimeout(applyTopAccountAvatar, 260);
+    setTimeout(applyTopAccountAvatar, 650);
+
+    if (isLeaderboardPage()) {
+      fetch("/api/zx-player-avatars", { cache: "no-store" })
+        .then(r => r.ok ? r.json() : { by_uid: {}, by_name: {} })
+        .then(data => {
+          enhanceLeaderboard(data);
+          setTimeout(() => enhanceLeaderboard(data), 350);
+          setTimeout(() => enhanceLeaderboard(data), 900);
+        })
+        .catch(() => {
+          enhanceLeaderboard({ by_uid: {}, by_name: {} });
+        });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- === END ZX_PROFILE_PHOTOS_V1 === -->
+<!-- === ZX_FORGOT_YT_INLINE_V2 === -->
+<style id="zx-yt-community-style">
+  html body #zx-yt-community-card {
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    width: 100% !important;
+    grid-column: 1 / -1 !important;
+    box-sizing: border-box !important;
+    padding: 15px 15px !important;
+    border-radius: 16px !important;
+    background:
+      radial-gradient(circle at 90% 10%, rgba(239, 68, 68, 0.25) 0%, transparent 52%),
+      radial-gradient(circle at 8% 95%, rgba(225, 29, 72, 0.16) 0%, transparent 55%),
+      linear-gradient(135deg, #131124 0%, #1f1022 56%, #2b0c18 100%) !important;
+    border: 1px solid rgba(244, 63, 94, 0.48) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), 0 0 18px rgba(225, 29, 72, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+    text-decoration: none !important;
+  }
+  html body #zx-yt-community-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, #ef4444, #f43f5e, #fb7185);
+    pointer-events: none;
+  }
+  html body #zx-yt-community-card .zx-yt-wm {
+    position: absolute;
+    right: -8px; bottom: -10px;
+    width: 68px; height: 68px;
+    opacity: 0.06;
+    pointer-events: none;
+    fill: #f43f5e;
+    z-index: 0;
+  }
+  html body #zx-yt-community-card a.zx-yt-left {
+    position: relative; z-index: 1;
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+    text-decoration: none !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  html body #zx-yt-community-card .zx-yt-icon-box {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    border-radius: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #be123c 100%) !important;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #zx-yt-community-card .zx-yt-icon-box svg {
+    width: 22px !important; height: 22px !important;
+    fill: #ffffff !important; stroke: none !important;
+    display: block !important;
+  }
+  html body #zx-yt-community-card .zx-yt-meta {
+    min-width: 0 !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    text-align: left !important;
+  }
+  html body #zx-yt-community-card .zx-yt-kicker {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.7px !important;
+    text-transform: uppercase !important;
+    color: #fda4af !important;
+    line-height: 1.1 !important;
+  }
+  html body #zx-yt-community-card .zx-yt-dot {
+    width: 6px !important; height: 6px !important;
+    border-radius: 50% !important;
+    background: #ef4444 !important;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75);
+    animation: zxYtPulse 1.7s ease-out infinite;
+  }
+  html body #zx-yt-community-card .zx-yt-title {
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    line-height: 1.22 !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html body #zx-yt-community-card .zx-yt-sub {
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: #cbd5e1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html body #zx-yt-community-card a.zx-yt-sub-btn {
+    position: relative !important;
+    z-index: 2 !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    height: 36px !important;
+    padding: 0 13px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #be123c 100%) !important;
+    border: 1px solid rgba(254, 202, 202, 0.45) !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.2px !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.38) !important;
+    transition: transform 0.12s ease !important;
+  }
+  html body #zx-yt-community-card a.zx-yt-sub-btn::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -85%;
+    width: 45%; height: 100%;
+    background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+    transform: skewX(-22deg);
+    pointer-events: none;
+    animation: zxYtSheen 3.6s ease-in-out infinite;
+  }
+  html body #zx-yt-community-card a.zx-yt-sub-btn:active {
+    transform: scale(0.94) !important;
+  }
+  html body #zx-yt-community-card a.zx-yt-sub-btn svg {
+    width: 13px !important; height: 13px !important;
+    stroke: #ffffff !important; fill: none !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Light Mode overrides */
+  :is(html[data-theme="light"], html.light-theme, html.light) body #zx-yt-community-card,
+  body[data-theme="light"] #zx-yt-community-card,
+  body.light-theme #zx-yt-community-card,
+  body.light #zx-yt-community-card {
+    background: radial-gradient(circle at 95% 0%, rgba(244, 63, 94, 0.10) 0%, transparent 55%), #ffffff !important;
+    border: 1px solid #fecdd3 !important;
+    box-shadow: 0 8px 22px rgba(225, 29, 72, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+  :is(html[data-theme="light"], html.light-theme, html.light) body #zx-yt-community-card .zx-yt-kicker,
+  body[data-theme="light"] #zx-yt-community-card .zx-yt-kicker,
+  body.light-theme #zx-yt-community-card .zx-yt-kicker,
+  body.light #zx-yt-community-card .zx-yt-kicker { color: #e11d48 !important; }
+  :is(html[data-theme="light"], html.light-theme, html.light) body #zx-yt-community-card .zx-yt-title,
+  body[data-theme="light"] #zx-yt-community-card .zx-yt-title,
+  body.light-theme #zx-yt-community-card .zx-yt-title,
+  body.light #zx-yt-community-card .zx-yt-title { color: #0f172a !important; }
+  :is(html[data-theme="light"], html.light-theme, html.light) body #zx-yt-community-card .zx-yt-sub,
+  body[data-theme="light"] #zx-yt-community-card .zx-yt-sub,
+  body.light-theme #zx-yt-community-card .zx-yt-sub,
+  body.light #zx-yt-community-card .zx-yt-sub { color: #475569 !important; }
+  :is(html[data-theme="light"], html.light-theme, html.light) body #zx-yt-community-card a.zx-yt-sub-btn,
+  body[data-theme="light"] #zx-yt-community-card a.zx-yt-sub-btn,
+  body.light-theme #zx-yt-community-card a.zx-yt-sub-btn,
+  body.light #zx-yt-community-card a.zx-yt-sub-btn {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #be123c 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+  }
+
+  @media (max-width: 340px) {
+    html body #zx-yt-community-card { flex-wrap: wrap !important; }
+    html body #zx-yt-community-card a.zx-yt-sub-btn { width: 100% !important; }
+  }
+  @keyframes zxYtPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.72); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  }
+  @keyframes zxYtSheen {
+    0%, 56% { left: -85%; }
+    88%, 100% { left: 140%; }
+  }
+</style>
+
+<script>
+(function() {
+  if (window._zxForgotYtV2Loaded) return;
+  window._zxForgotYtV2Loaded = true;
+
+  const pLow = (location.pathname || "").toLowerCase();
+  if (pLow.startsWith("/admin")) return;
+
+  const STORAGE_KEY = "zx_forgot_email";
+  const YT_URL = "https://www.youtube.com/@EsProtTunaMent";
+
+  function findEmailInput(preferRegistered) {
+    const labelRe = preferRegistered
+      ? /^(registered\s*gmail|registered\s*email|gmail|email)/i
+      : /^(email|gmail|registered\s*gmail)/i;
+    for (const lbl of document.querySelectorAll("label")) {
+      const txt = (lbl.textContent || "").trim();
+      if (!labelRe.test(txt)) continue;
+      if (lbl.htmlFor) {
+        const t = document.getElementById(lbl.htmlFor);
+        if (t && t.tagName === "INPUT" && t.type !== "hidden" && t.type !== "password") return t;
+      }
+      const next = lbl.nextElementSibling;
+      if (next && next.tagName === "INPUT" && next.type !== "hidden" && next.type !== "password") return next;
+      if (lbl.parentElement) {
+        const inp = lbl.parentElement.querySelector('input:not([type="hidden"]):not([type="password"]):not([type="checkbox"])');
+        if (inp) return inp;
+      }
+    }
+    return document.querySelector('input[type="email"]')
+      || document.querySelector('input[name*="gmail" i], input[id*="gmail" i], input[placeholder*="gmail" i]')
+      || document.querySelector('input[name*="email" i], input[id*="email" i], input[placeholder*="email" i], input[placeholder*="@" i]');
+  }
+
+  function isLoginPage() {
+    if (/\/(login|signin)(\/|$)/.test(pLow)) return true;
+    const h = document.querySelector("h1, h2, h3");
+    return !!(h && /^sign\s*in$/i.test((h.textContent || "").trim()));
+  }
+
+  function isForgotOtpPage() {
+    if (/forgot|reset|otp/.test(pLow)) return true;
+    const txt = (document.body && document.body.textContent) || "";
+    return /gmail\s+otp\s+login/i.test(txt) || /registered\s+gmail/i.test(txt);
+  }
+
+  function isRegisterPage() {
+    return /\/(register|signup|create-account)(\/|$)/.test(pLow);
+  }
+
+  function isDashboardLike() {
+    const clean = pLow.replace(/\/+$/, "") || "/";
+    return clean === "/" || clean === "/home" || clean === "/dashboard";
+  }
+
+  function setNativeValue(inp, val) {
+    try {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+      setter.call(inp, val);
+    } catch (e) {
+      inp.value = val;
+    }
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function setupLoginForgotCapture() {
+    if (!isLoginPage()) return;
+    function captureEmail() {
+      const inp = findEmailInput(false);
+      if (!inp) return;
+      const val = (inp.value || "").trim();
+      try {
+        if (val) sessionStorage.setItem(STORAGE_KEY, val);
+        else sessionStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+    }
+    document.querySelectorAll("a, button").forEach(function(el) {
+      if (el.dataset.zxForgotBind === "1") return;
+      const txt = (el.textContent || "").trim();
+      const href = (el.getAttribute("href") || "").toLowerCase();
+      if (/forgot\s*password/i.test(txt) || /forgot|otp-login|gmail-otp/.test(href)) {
+        el.dataset.zxForgotBind = "1";
+        ["pointerdown", "touchstart", "click"].forEach(function(evt) {
+          el.addEventListener(evt, captureEmail, { capture: true, passive: true });
+        });
+      }
+    });
+  }
+
+  function setupOtpGmailPrefill() {
+    if (!isForgotOtpPage()) return;
+    const inp = findEmailInput(true);
+    if (!inp) return;
+    let saved = "";
+    try {
+      const sp = new URLSearchParams(location.search || "");
+      saved = (sp.get("email") || sp.get("gmail") || "").trim();
+      if (!saved) saved = (sessionStorage.getItem(STORAGE_KEY) || "").trim();
+    } catch (e) {}
+    if (saved && !(inp.value || "").trim()) {
+      setNativeValue(inp, saved);
+      if (!document.getElementById("zx-otp-autofill-note")) {
+        const note = document.createElement("div");
+        note.id = "zx-otp-autofill-note";
+        note.style.cssText = "margin-top:6px;font-size:11.5px;font-weight:600;color:#34d399;display:flex;align-items:center;gap:5px;";
+        note.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Gmail auto-fill hoyeche</span>';
+        if (inp.parentElement) inp.parentElement.appendChild(note);
+      }
+    }
+    if (inp.dataset.zxOtpWatch !== "1") {
+      inp.dataset.zxOtpWatch = "1";
+      inp.addEventListener("input", function() {
+        const cur = (inp.value || "").trim();
+        try {
+          if (cur) sessionStorage.setItem(STORAGE_KEY, cur);
+          else sessionStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+        const note = document.getElementById("zx-otp-autofill-note");
+        if (note && !cur) note.remove();
+      });
+    }
+  }
+
+  function clearStoredEmailOutsideAuth() {
+    if (!isLoginPage() && !isForgotOtpPage() && !isRegisterPage()) {
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+  }
+
+  function promoteToCard(startEl) {
+    let cur = startEl;
+    let best = startEl;
+    for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
+      if (cur.tagName === "MAIN" || cur.classList.contains("container")) break;
+      const txt = (cur.textContent || "").replace(/\s+/g, " ").trim();
+      if (/whatsapp/i.test(txt) || txt.length > 260) break;
+      const par = cur.parentElement;
+      if (par && /whatsapp/i.test(par.textContent || "")) {
+        return cur;
+      }
+      const cls = String(cur.className || "").toLowerCase();
+      if (cur.tagName === "A" || /(card|box|panel|community|social|tile|item|banner)/.test(cls)) {
+        best = cur;
+      }
+      cur = par;
+    }
+    return best;
+  }
+
+  function findTelegramCard() {
+    const root = document.querySelector("main") || document.body;
+
+    // 1. Direct Telegram link
+    const tgLinks = root.querySelectorAll('a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.org"]');
+    for (const a of tgLinks) {
+      if (a.closest("header, nav, .bottom-nav, .mobile-nav, #zx-yt-community-card")) continue;
+      if (/whatsapp/i.test(a.textContent || "")) continue;
+      return promoteToCard(a);
+    }
+
+    // 2. Deepest element matching "Telegram Channel" or "@Zx_OM_FF_07"
+    const matchRe = /telegram\s*channel|@?zx_om_ff_07/i;
+    const all = Array.from(root.querySelectorAll("a, div, section, article, h2, h3, h4, strong, b, span, p, small"));
+    let deepest = null;
+    for (const el of all) {
+      if (el.closest("header, nav, .bottom-nav, .mobile-nav, #zx-yt-community-card")) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.length > 180 || !matchRe.test(txt) || /whatsapp/i.test(txt)) continue;
+      const childAlsoMatches = Array.from(el.children).some(function(ch) {
+        return matchRe.test((ch.textContent || "").replace(/\s+/g, " ").trim());
+      });
+      if (!childAlsoMatches) {
+        deepest = el;
+        break;
+      }
+    }
+    if (deepest) return promoteToCard(deepest);
+
+    // 3. WhatsApp Community fallback
+    for (const el of all) {
+      if (el.closest("header, nav, .bottom-nav, .mobile-nav, #zx-yt-community-card")) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.length > 160 || !/whatsapp\s*community/i.test(txt)) continue;
+      const childAlsoMatches = Array.from(el.children).some(function(ch) {
+        return /whatsapp\s*community/i.test((ch.textContent || "").trim());
+      });
+      if (!childAlsoMatches) return promoteToCard(el);
+    }
+
+    return null;
+  }
+
+  function buildYouTubeCard() {
+    const box = document.createElement("div");
+    box.id = "zx-yt-community-card";
+    box.innerHTML = [
+      '<svg class="zx-yt-wm" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>',
+      '<a class="zx-yt-left" href="' + YT_URL + '" target="_blank" rel="noopener noreferrer">',
+      '  <span class="zx-yt-icon-box" aria-hidden="true">',
+      '    <svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>',
+      '  </span>',
+      '  <span class="zx-yt-meta">',
+      '    <span class="zx-yt-kicker"><span class="zx-yt-dot"></span><span>OFFICIAL YT</span></span>',
+      '    <span class="zx-yt-title">YouTube Channel</span>',
+      '    <span class="zx-yt-sub">@EsProtTunaMent</span>',
+      '  </span>',
+      '</a>',
+      '<a class="zx-yt-sub-btn" href="' + YT_URL + '" target="_blank" rel="noopener noreferrer" aria-label="Subscribe YT @EsProtTunaMent">',
+      '  <svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      '  <span>Subscribe YT</span>',
+      '</a>'
+    ].join("");
+    const subBtn = box.querySelector(".zx-yt-sub-btn");
+    if (subBtn) {
+      subBtn.addEventListener("click", function() {
+        try {
+          if (navigator.vibrate && localStorage.getItem("zx_vibrate_enabled") !== "0") {
+            navigator.vibrate(12);
+          }
+        } catch (e) {}
+      });
+    }
+    return box;
+  }
+
+  function insertYouTubeCard(allowFallback) {
+    if (document.getElementById("zx-yt-community-card")) return true;
+    const tgCard = findTelegramCard();
+    if (tgCard && tgCard.parentElement) {
+      const box = buildYouTubeCard();
+      const ps = getComputedStyle(tgCard.parentElement);
+      const hasGap = (ps.display.includes("flex") || ps.display.includes("grid"))
+        && parseFloat(ps.rowGap || ps.gap || "0") > 0;
+      const tgMt = parseFloat(getComputedStyle(tgCard).marginTop || "0");
+      if (!hasGap) box.style.marginTop = (tgMt > 8 ? tgMt : 14) + "px";
+      const tgMb = parseFloat(getComputedStyle(tgCard).marginBottom || "0");
+      box.style.marginBottom = (tgMb > 0 ? tgMb : 16) + "px";
+      tgCard.insertAdjacentElement("afterend", box);
+      return true;
+    }
+    if (allowFallback && isDashboardLike()) {
+      const main = document.querySelector("main.container, main, .container");
+      if (main) {
+        const box = buildYouTubeCard();
+        box.style.marginTop = "14px";
+        box.style.marginBottom = "18px";
+        main.appendChild(box);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function boot() {
+    clearStoredEmailOutsideAuth();
+    setupLoginForgotCapture();
+    setupOtpGmailPrefill();
+    insertYouTubeCard(false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+  window.addEventListener("load", function() {
+    boot();
+    insertYouTubeCard(true);
+  });
+  window.addEventListener("pageshow", boot);
+  setTimeout(boot, 250);
+  setTimeout(function() { insertYouTubeCard(true); }, 650);
+
+  if (document.body && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(function() {
+      if (insertYouTubeCard(false)) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function() { obs.disconnect(); }, 5000);
+  }
+})();
+</script>
+<!-- === END ZX_FORGOT_YT_INLINE_V2 === -->
+<!-- === ZX_SOCIAL_CARDS_PRO_V2 === -->
+<style id="zx-social-pro-style-v2">
+html body div#zx-wa-card,
+html body div#zx-tg-card {
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  grid-column: 1 / -1 !important;
+  box-sizing: border-box !important;
+  padding: 11px 10px !important;
+  border-radius: 16px !important;
+  text-decoration: none !important;
+  background: radial-gradient(circle at 90% 10%, var(--sc-glow) 0%, transparent 52%),
+              linear-gradient(135deg, #0d1624 0%, var(--sc-bg1) 56%, var(--sc-bg2) 100%) !important;
+  border: 1px solid var(--sc-bd) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .32), 0 0 16px var(--sc-soft), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+html body div#zx-wa-card {
+  --sc-c1: #22c55e; --sc-c2: #16a34a; --sc-c3: #15803d;
+  --sc-glow: rgba(34, 197, 94, .24); --sc-soft: rgba(34, 197, 94, .14);
+  --sc-bg1: #0c2219; --sc-bg2: #0a2e1d; --sc-bd: rgba(34, 197, 94, .48);
+  --sc-kick: #86efac; --sc-bbd: rgba(187, 247, 208, .44);
+  --sc-lbg: rgba(34, 197, 94, .10); --sc-lbd: #bbf7d0; --sc-lkick: #15803d;
+}
+html body div#zx-tg-card {
+  --sc-c1: #38bdf8; --sc-c2: #0ea5e9; --sc-c3: #0284c7;
+  --sc-glow: rgba(14, 165, 233, .25); --sc-soft: rgba(14, 165, 233, .14);
+  --sc-bg1: #0c1c2e; --sc-bg2: #0a2540; --sc-bd: rgba(56, 189, 248, .48);
+  --sc-kick: #7dd3fc; --sc-bbd: rgba(186, 230, 253, .44);
+  --sc-lbg: rgba(14, 165, 233, .10); --sc-lbd: #bae6fd; --sc-lkick: #0284c7;
+}
+html body div#zx-wa-card::before,
+html body div#zx-tg-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--sc-c1), var(--sc-c2), var(--sc-kick));
+  pointer-events: none;
+}
+html body div#zx-wa-card .zx-sc-wm,
+html body div#zx-tg-card .zx-sc-wm {
+  position: absolute;
+  right: -8px; bottom: -10px;
+  width: 62px; height: 62px;
+  opacity: .06;
+  pointer-events: none;
+  fill: var(--sc-c1);
+  z-index: 0;
+}
+html body div#zx-wa-card a.zx-sc-left,
+html body div#zx-tg-card a.zx-sc-left {
+  position: relative;
+  z-index: 1;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer;
+}
+html body div#zx-wa-card .zx-sc-ico,
+html body div#zx-tg-card .zx-sc-ico {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: linear-gradient(135deg, var(--sc-c1), var(--sc-c2) 55%, var(--sc-c3)) !important;
+  box-shadow: 0 5px 14px var(--sc-glow), inset 0 1px 0 rgba(255, 255, 255, .28) !important;
+  flex-shrink: 0 !important;
+}
+html body div#zx-wa-card .zx-sc-ico svg,
+html body div#zx-tg-card .zx-sc-ico svg {
+  width: 19px !important;
+  height: 19px !important;
+  fill: #fff !important;
+  stroke: none !important;
+  display: block !important;
+}
+html body div#zx-wa-card .zx-sc-meta,
+html body div#zx-tg-card .zx-sc-meta {
+  min-width: 0 !important;
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1.5px !important;
+  text-align: left !important;
+}
+html body div#zx-wa-card .zx-sc-kick,
+html body div#zx-tg-card .zx-sc-kick {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+  letter-spacing: .65px !important;
+  text-transform: uppercase !important;
+  color: var(--sc-kick) !important;
+  line-height: 1.1 !important;
+}
+html body div#zx-wa-card .zx-sc-dot,
+html body div#zx-tg-card .zx-sc-dot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 50% !important;
+  background: var(--sc-c1) !important;
+  animation: zxScPulseV2 1.7s ease-out infinite;
+}
+html body div#zx-wa-card .zx-sc-title,
+html body div#zx-tg-card .zx-sc-title {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  line-height: 1.22 !important;
+  color: #fff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body div#zx-wa-card .zx-sc-sub,
+html body div#zx-tg-card .zx-sc-sub {
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.28 !important;
+  color: #cbd5e1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body div#zx-wa-card a.zx-sc-btn,
+html body div#zx-tg-card a.zx-sc-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, var(--sc-c1), var(--sc-c2) 55%, var(--sc-c3)) !important;
+  border: 1px solid var(--sc-bbd) !important;
+  color: #fff !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  box-shadow: 0 5px 14px var(--sc-glow) !important;
+  transition: transform .12s ease !important;
+  cursor: pointer;
+}
+html body div#zx-wa-card a.zx-sc-btn::after,
+html body div#zx-tg-card a.zx-sc-btn::after {
+  content: "";
+  position: absolute;
+  top: 0; left: -85%;
+  width: 45%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .34) 50%, transparent);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  animation: zxScSheenV2 3.6s ease-in-out infinite;
+}
+html body div#zx-wa-card a.zx-sc-btn:active,
+html body div#zx-tg-card a.zx-sc-btn:active {
+  transform: scale(.94) !important;
+}
+html body div#zx-wa-card a.zx-sc-btn svg,
+html body div#zx-tg-card a.zx-sc-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+  stroke: #fff !important;
+  fill: none !important;
+  flex-shrink: 0 !important;
+}
+
+/* Higher specificity than V1 so "YouTube Channel" fits completely without cutting off */
+html body div#zx-yt-community-card {
+  padding: 11px 10px !important;
+  gap: 8px !important;
+}
+html body div#zx-yt-community-card a.zx-yt-left {
+  gap: 8px !important;
+}
+html body div#zx-yt-community-card .zx-yt-icon-box {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  border-radius: 10px !important;
+}
+html body div#zx-yt-community-card .zx-yt-icon-box svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+html body div#zx-yt-community-card .zx-yt-kicker {
+  font-size: 9px !important;
+  letter-spacing: .65px !important;
+}
+html body div#zx-yt-community-card .zx-yt-title {
+  font-size: 13px !important;
+}
+html body div#zx-yt-community-card .zx-yt-sub {
+  font-size: 10.5px !important;
+}
+html body div#zx-yt-community-card a.zx-yt-sub-btn {
+  height: 32px !important;
+  padding: 0 9px !important;
+  font-size: 10px !important;
+  gap: 3px !important;
+}
+html body div#zx-yt-community-card a.zx-yt-sub-btn svg {
+  width: 11px !important;
+  height: 11px !important;
+}
+
+/* Light Mode overrides */
+:is(html[data-theme="light"], html.light-theme, html.light) body :is(div#zx-wa-card, div#zx-tg-card),
+:is(body[data-theme="light"], body.light-theme, body.light) :is(div#zx-wa-card, div#zx-tg-card) {
+  background: radial-gradient(circle at 95% 0%, var(--sc-lbg) 0%, transparent 55%), #fff !important;
+  border: 1px solid var(--sc-lbd) !important;
+  box-shadow: 0 8px 20px var(--sc-lbg), 0 1px 2px rgba(15, 23, 42, .04) !important;
+}
+:is(html[data-theme="light"], html.light-theme, html.light) body :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-kick,
+:is(body[data-theme="light"], body.light-theme, body.light) :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-kick {
+  color: var(--sc-lkick) !important;
+}
+:is(html[data-theme="light"], html.light-theme, html.light) body :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-title,
+:is(body[data-theme="light"], body.light-theme, body.light) :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-title {
+  color: #0f172a !important;
+}
+:is(html[data-theme="light"], html.light-theme, html.light) body :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-sub,
+:is(body[data-theme="light"], body.light-theme, body.light) :is(div#zx-wa-card, div#zx-tg-card) .zx-sc-sub {
+  color: #475569 !important;
+}
+
+@keyframes zxScPulseV2 {
+  0% { box-shadow: 0 0 0 0 var(--sc-glow); }
+  70% { box-shadow: 0 0 0 6px rgba(0, 0, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+@keyframes zxScSheenV2 {
+  0%, 56% { left: -85%; }
+  88%, 100% { left: 140%; }
+}
+@media (max-width: 325px) {
+  html body :is(div#zx-wa-card, div#zx-tg-card, div#zx-yt-community-card) { flex-wrap: wrap !important; }
+  html body :is(div#zx-wa-card a.zx-sc-btn, div#zx-tg-card a.zx-sc-btn, div#zx-yt-community-card a.zx-yt-sub-btn) { width: 100% !important; }
+}
+</style>
+
+<script>
+(function() {
+  if (window._zxSocialProV2Loaded) return;
+  if ((location.pathname || "").toLowerCase().startsWith("/admin")) return;
+  window._zxSocialProV2Loaded = true;
+
+  var WA_ICO = '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.8-4.7c-.6-.9-1.1-1.9-1.1-2.8 0-.9.5-1.5.9-1.9.3-.3.6-.3.9-.3h.6c.2 0 .5 0 .7.6l.9 2.1c.1.2.1.4 0 .6-.2.3-.3.4-.5.7l-.3.3c-.1.2-.3.4-.1.7.2.4 1 1.6 2.1 2.5 1.1.9 2 1.2 2.4 1.3.3.1.5 0 .7-.2l.7-.9c.2-.2.4-.2.7-.1l1.9.9c.3.1.5.2.5.4.1.2.1.9-.2 1.5z"/>';
+  var TG_ICO = '<path d="M21.9 4.3c.3-1.2-.5-1.8-1.6-1.4L2.9 9.6c-1.1.4-1.1 1.1-.2 1.4l4.5 1.4 10.4-6.6c.5-.3.9-.1.6.2L9.8 13.7l-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l2.7-14.2z"/>';
+  var WA_BTN = '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>';
+  var TG_BTN = '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>';
+  var SKIP = "header,nav,.bottom-nav,.mobile-nav,[role='dialog'],.modal,[id*='modal' i],[id*='popup' i],#zx-yt-community-card,#zx-wa-card,#zx-tg-card";
+
+  function safeUrl(h) {
+    var s = (h || "").trim();
+    if (/^(https?:|tg:|whatsapp:)/i.test(s) || (s.startsWith("/") && !s.startsWith("//"))) return s;
+    return "";
+  }
+
+  function vibe() {
+    try {
+      if (navigator.vibrate && localStorage.getItem("zx_vibrate_enabled") !== "0") {
+        navigator.vibrate(12);
+      }
+    } catch (e) {}
+  }
+
+  function promote(el, otherRe) {
+    var cur = el;
+    var best = el;
+    for (var i = 0; i < 6 && cur && cur !== document.body; i++) {
+      if (cur.tagName === "MAIN" || cur.classList.contains("container")) break;
+      var t = (cur.textContent || "").replace(/\s+/g, " ").trim();
+      if (otherRe.test(t) || t.length > 220) break;
+      if (cur.parentElement && otherRe.test(cur.parentElement.textContent || "")) return cur;
+      if (cur.tagName === "A" || /(card|box|panel|community|social|tile|item|banner)/i.test(cur.className || "")) {
+        best = cur;
+      }
+      cur = cur.parentElement;
+    }
+    return best;
+  }
+
+  function findEl(c) {
+    var root = document.body;
+    if (!root) return null;
+    var links = root.querySelectorAll(c.linkSel);
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      if (!a.closest(SKIP) && !c.otherRe.test(a.textContent || "")) {
+        return promote(a, c.otherRe);
+      }
+    }
+    var all = root.querySelectorAll("a,div,section,article,h2,h3,h4,strong,b,span,p");
+    for (var j = 0; j < all.length; j++) {
+      var el = all[j];
+      if (el.closest(SKIP)) continue;
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!t || t.length > 170 || !c.re.test(t) || c.otherRe.test(t)) continue;
+      var childMatches = false;
+      for (var k = 0; k < el.children.length; k++) {
+        var ct = (el.children[k].textContent || "").replace(/\s+/g, " ").trim();
+        if (c.re.test(ct)) { childMatches = true; break; }
+      }
+      if (!childMatches) return promote(el, c.otherRe);
+    }
+    return null;
+  }
+
+  function upgrade(c) {
+    if (document.getElementById(c.id)) return true;
+    var old = findEl(c);
+    if (!old || !old.parentElement) return false;
+
+    var aEl = old.tagName === "A" ? old : old.querySelector("a[href]");
+    var href = safeUrl(aEl ? aEl.getAttribute("href") : "");
+    var oc = old.getAttribute("onclick") || (aEl && aEl.getAttribute("onclick")) || "";
+
+    var rawLines = (old.innerText || old.textContent || "").split(/\n+/);
+    var lines = [];
+    for (var i = 0; i < rawLines.length; i++) {
+      var s = rawLines[i].replace(/\s+/g, " ").trim();
+      if (s) lines.push(s);
+    }
+    var title = lines[0] || c.title;
+    var sub = c.sub;
+    for (var m = 1; m < lines.length; m++) {
+      if (lines[m] !== title) { sub = lines[m]; break; }
+    }
+
+    var box = document.createElement("div");
+    box.id = c.id;
+    box.innerHTML =
+      '<svg class="zx-sc-wm" viewBox="0 0 24 24" aria-hidden="true">' + c.ico + '</svg>' +
+      '<a class="zx-sc-left" rel="noopener noreferrer">' +
+        '<span class="zx-sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + c.ico + '</svg></span>' +
+        '<span class="zx-sc-meta">' +
+          '<span class="zx-sc-kick"><span class="zx-sc-dot"></span><span></span></span>' +
+          '<span class="zx-sc-title"></span>' +
+          '<span class="zx-sc-sub"></span>' +
+        '</span>' +
+      '</a>' +
+      '<a class="zx-sc-btn" rel="noopener noreferrer">' +
+        '<svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + c.btn + '</svg>' +
+        '<span></span>' +
+      '</a>';
+
+    box.querySelector(".zx-sc-kick span:last-child").textContent = c.kick;
+    box.querySelector(".zx-sc-title").textContent = title;
+    box.querySelector(".zx-sc-sub").textContent = sub;
+    box.querySelector(".zx-sc-btn span").textContent = c.btnTxt;
+
+    var anchors = [box.querySelector(".zx-sc-left"), box.querySelector(".zx-sc-btn")];
+    for (var n = 0; n < anchors.length; n++) {
+      (function(el) {
+        if (href) {
+          el.href = href;
+          if (/^https?:\/\//i.test(href)) el.target = "_blank";
+          el.addEventListener("click", vibe);
+        } else {
+          el.href = "#";
+          el.addEventListener("click", function(e) {
+            e.preventDefault();
+            vibe();
+            if (oc) {
+              if (aEl && aEl !== old) aEl.click();
+              else old.click();
+            } else {
+              old.click();
+            }
+          });
+        }
+      })(anchors[n]);
+    }
+
+    var cs = getComputedStyle(old);
+    if (parseFloat(cs.marginTop) > 0) box.style.marginTop = cs.marginTop;
+    if (parseFloat(cs.marginBottom) > 0) box.style.marginBottom = cs.marginBottom;
+
+    if (href) {
+      old.replaceWith(box);
+    } else {
+      old.style.setProperty("display", "none", "important");
+      old.setAttribute("aria-hidden", "true");
+      old.insertAdjacentElement("afterend", box);
+    }
+    return true;
+  }
+
+  var CFG = [
+    {
+      id: "zx-wa-card",
+      linkSel: 'a[href*="whatsapp.com"],a[href*="wa.me"],a[href^="whatsapp:"]',
+      re: /whatsapp\s*(community|channel)?/i,
+      otherRe: /telegram|youtube|zx_om_ff_07/i,
+      kick: "OFFICIAL WA",
+      title: "WhatsApp Community",
+      sub: "Match alerts & instant updates",
+      btnTxt: "Join WA",
+      ico: WA_ICO,
+      btn: WA_BTN
+    },
+    {
+      id: "zx-tg-card",
+      linkSel: 'a[href*="t.me"],a[href*="telegram.me"],a[href*="telegram.org"],a[href^="tg:"]',
+      re: /telegram\s*channel|@?zx_om_ff_07/i,
+      otherRe: /whatsapp|youtube/i,
+      kick: "OFFICIAL TG",
+      title: "Telegram Channel",
+      sub: "Official @Zx_OM_FF_07 channel",
+      btnTxt: "Join TG",
+      ico: TG_ICO,
+      btn: TG_BTN
+    }
+  ];
+
+  function run() {
+    var done = true;
+    for (var i = 0; i < CFG.length; i++) {
+      if (!upgrade(CFG[i])) done = false;
+    }
+    return done;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", run);
+  } else {
+    run();
+  }
+  window.addEventListener("load", run);
+  window.addEventListener("pageshow", run);
+  setTimeout(run, 250);
+  setTimeout(run, 750);
+
+  if (document.body && typeof MutationObserver !== "undefined") {
+    var obs = new MutationObserver(function() {
+      if (run()) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    setTimeout(function() { obs.disconnect(); }, 5000);
+  }
+})();
+</script>
+<!-- === END ZX_SOCIAL_CARDS_PRO_V2 === -->
+
+
+<!-- === ZX_COIN_EXCHANGE_100_V1 === -->
+<script>
+(function() {
+  if (window._zxCoin100FinalLoaded) return;
+  window._zxCoin100FinalLoaded = true;
+
+  var MIN_EX = 100;
+  var STEP_EX = 100;
+
+  function detectRate() {
+    var txt = (document.body && document.body.textContent) || "";
+    var m = txt.match(/(\d+)\s*Coins?\s*=\s*₹\s*1\b/i);
+    return m ? Math.max(1, parseInt(m[1], 10)) : 100;
+  }
+
+  function detectBalanceCoins() {
+    var els = document.querySelectorAll("h1,h2,h3,div,span,strong,b");
+    for (var i = 0; i < els.length; i++) {
+      if (els[i].children.length > 0) continue;
+      var m = (els[i].textContent || "").trim().match(/^(\d[\d,]*)\s+COINS$/i);
+      if (m) return parseInt(m[1].replace(/,/g, ""), 10);
+    }
+    return null;
+  }
+
+  function findExchangeControls() {
+    var allBtns = document.querySelectorAll("button, input[type='submit']");
+    var exBtn = null, maxBtn = null;
+    for (var i = 0; i < allBtns.length; i++) {
+      var t = ((allBtns[i].tagName === "INPUT" ? allBtns[i].value : allBtns[i].textContent) || "").trim();
+      if (!exBtn && /exchange\s+to\s*₹/i.test(t)) exBtn = allBtns[i];
+      if (!maxBtn && /^max$/i.test(t)) maxBtn = allBtns[i];
+    }
+    if (!exBtn) return null;
+    var card = exBtn.closest("form") || exBtn.parentElement.parentElement;
+    if (!card) return null;
+    var inp = card.querySelector('input[type="number"], input[name*="coin" i], input[placeholder*="100" i], input[type="text"]');
+    if (!inp) return null;
+    return { card: card, inp: inp, exBtn: exBtn, maxBtn: maxBtn };
+  }
+
+  function setInputClean(inp, val) {
+    try {
+      var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+      if (desc && desc.set) desc.set.call(inp, val);
+      else inp.value = val;
+    } catch (e) {
+      inp.value = val;
+    }
+    inp.dispatchEvent(new Event("input", { bubbles: true }));
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function boot() {
+    var ctrl = findExchangeControls();
+    if (!ctrl || ctrl.inp.dataset.zxC100Final === "1") return;
+    ctrl.inp.dataset.zxC100Final = "1";
+
+    var rate = detectRate();
+    ctrl.inp.setAttribute("step", String(STEP_EX));
+    ctrl.inp.setAttribute("min", String(MIN_EX));
+
+    var hint = document.getElementById("zx-coin-100-hint") || document.getElementById("zx-coin-200-hint");
+    if (!hint) {
+      hint = document.createElement("div");
+      hint.id = "zx-coin-100-hint";
+      hint.style.cssText = "margin:6px 0 8px;font-size:11.5px;font-weight:600;color:#94a3b8;line-height:1.35;";
+      ctrl.exBtn.parentElement.insertBefore(hint, ctrl.exBtn);
+    }
+
+    function updateHint() {
+      var bal = detectBalanceCoins();
+      var v = parseInt(String(ctrl.inp.value || "").replace(/[^\d]/g, ""), 10) || 0;
+      if (bal !== null && bal < MIN_EX) {
+        hint.style.color = "#94a3b8";
+        hint.textContent = "Balance " + bal + " Coins. Minimum " + MIN_EX + " Coins lagbe exchange korte.";
+        return;
+      }
+      if (!v) {
+        hint.style.color = "#94a3b8";
+        hint.textContent = "Sudhu 100, 200, 300... exchange hobe; baki coins save thakbe.";
+        return;
+      }
+      if (v < MIN_EX) {
+        hint.style.color = "#fb7185";
+        hint.textContent = "Minimum " + MIN_EX + " Coins lagbe exchange korte.";
+        return;
+      }
+      var valid = Math.floor(v / STEP_EX) * STEP_EX;
+      if (v % STEP_EX !== 0) {
+        var rem = (bal !== null ? bal : v) - valid;
+        hint.style.color = "#fbbf24";
+        hint.textContent = "Invalid: " + v + ". " + valid + " Coins din (baki " + Math.max(0, rem) + " Coins thakbe).";
+      } else {
+        hint.style.color = "#34d399";
+        hint.textContent = valid + " Coins = ₹" + (valid / rate) + (bal !== null ? " (Baki: " + Math.max(0, bal - valid) + " Coins)" : "");
+      }
+    }
+
+    if (ctrl.maxBtn) {
+      ctrl.maxBtn.addEventListener("click", function(e) {
+        var bal = detectBalanceCoins();
+        if (bal === null) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var maxValid = Math.floor(bal / STEP_EX) * STEP_EX;
+        if (maxValid < MIN_EX) {
+          setInputClean(ctrl.inp, "");
+          updateHint();
+          return;
+        }
+        setInputClean(ctrl.inp, String(maxValid));
+        updateHint();
+      }, true);
+    }
+
+    ctrl.inp.addEventListener("input", updateHint);
+    ctrl.inp.addEventListener("change", updateHint);
+
+    function guardSubmit(e) {
+      var bal = detectBalanceCoins();
+      var v = parseInt(String(ctrl.inp.value || "").replace(/[^\d]/g, ""), 10) || 0;
+      if (bal !== null && bal < MIN_EX) {
+        setInputClean(ctrl.inp, "");
+        updateHint();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (v > 0 && v < MIN_EX) {
+        updateHint();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (v >= MIN_EX && v % STEP_EX !== 0) {
+        var valid = Math.floor(v / STEP_EX) * STEP_EX;
+        setInputClean(ctrl.inp, String(valid));
+        updateHint();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }
+    var form = ctrl.exBtn.closest("form");
+    if (form) form.addEventListener("submit", guardSubmit, true);
+    ctrl.exBtn.addEventListener("click", guardSubmit, true);
+
+    updateHint();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  setTimeout(boot, 300);
+})();
+</script>
+<!-- === END ZX_COIN_EXCHANGE_100_V1 === -->
+</body>
+</html>
